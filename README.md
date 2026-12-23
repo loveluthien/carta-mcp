@@ -1,11 +1,11 @@
 # carta-mcp
 
-A local MCP server that lets Claude Desktop's Chat tab control CARTA. Claude writes JavaScript
-snippets, and the server runs them in the CARTA page through CARTA's scripting interface. It works
-with a released CARTA (tested with 6.0.0).
+A local MCP server that lets an AI app control CARTA: Claude Desktop, the ChatGPT desktop app or
+Google Antigravity. The AI writes JavaScript snippets, and the server runs them in the CARTA page
+through CARTA's scripting interface. It works with a released CARTA (tested with 6.0.0).
 
 The server follows the CARTA that is installed, so CARTA.app can upgrade at any time. `api/` holds
-the functions that Claude can look up, one list for each CARTA version. For a new version, the server
+the functions that the AI can look up, one list for each CARTA version. For a new version, the server
 makes the list from the `v<version>` tag in `../carta-frontend`. If the clone does not have the tag
 yet, the server uses its newest list and says so. To get new tags:
 
@@ -15,14 +15,83 @@ git -C ../carta-frontend fetch --tags
 
 ## Install
 
-Run `npm ci`, then add this to `mcpServers` in
-`~/Library/Application Support/Claude/claude_desktop_config.json`, and restart Claude Desktop:
+You need Node.js 20 or later. In this folder, run:
+
+```bash
+npm ci
+```
+
+Then add the server to the app that you use. In the examples, replace both paths with your own.
+`which node` gives the first one. Use full paths, because these apps may not have your shell's `PATH`.
+
+### Claude Desktop
+
+Add this to `~/Library/Application Support/Claude/claude_desktop_config.json`, and restart Claude
+Desktop. If the file already has `mcpServers`, add only the `carta` entry to it.
 
 ```json
-"carta": {
-  "command": "/absolute/path/to/node",
-  "args": ["/absolute/path/to/carta-mcp/server.mjs"]
+{
+  "mcpServers": {
+    "carta": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/carta-mcp/server.mjs"]
+    }
+  }
 }
+```
+
+### ChatGPT
+
+Use the ChatGPT desktop app. ChatGPT on the web does not read this configuration, so it cannot use
+the server.
+
+Add this to `~/.codex/config.toml`, and restart the app. Codex CLI and the Codex IDE extension use
+the same file.
+
+```toml
+[mcp_servers.carta]
+command = "/absolute/path/to/node"
+args = ["/absolute/path/to/carta-mcp/server.mjs"]
+startup_timeout_sec = 30
+tool_timeout_sec = 180
+default_tools_approval_mode = "prompt"
+```
+
+- `tool_timeout_sec` is 60 by default, which is too short for a long snippet.
+- `"prompt"` makes the app ask before each tool call. See [Safety](#safety).
+
+You can also add it in the app, in **Settings > MCP servers > Add server**, as a **STDIO** server.
+Then add the last three lines above to the file. See the
+[OpenAI documentation](https://developers.openai.com/codex/mcp).
+
+### Antigravity
+
+Add this to `~/.gemini/config/mcp_config.json`. If the file already has `mcpServers`, add only the
+`carta` entry to it.
+
+```json
+{
+  "mcpServers": {
+    "carta": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/carta-mcp/server.mjs"]
+    }
+  }
+}
+```
+
+To find the file from the app, open **Plugins > Installed > MCP Servers** and click **Copy Config
+File Path**. In the IDE, open the **…** menu of the agent panel, then **MCP Servers > Manage MCP
+Servers > View raw config**. To load the change, restart the server from its **⋮** menu, or restart
+Antigravity. Antigravity asks before it uses an MCP tool, unless you change its permissions. See the
+[Antigravity documentation](https://antigravity.google/docs/mcp/).
+
+### Try it
+
+Ask, with a folder and an image of your own:
+
+```text
+Start CARTA in /path/to/images, open image.fits, go to channel 40 and use the viridis colormap.
 ```
 
 ## Tools
@@ -35,9 +104,9 @@ Run `npm ci`, then add this to `mcpServers` in
 | `carta_connect` | Uses a CARTA that is already open |
 | `carta_run` | Runs a snippet, and gives back its return value or error |
 | `carta_api` | Finds function names, without reading the frontend source |
-| `carta_view` | Gives Claude a small picture of the image view |
+| `carta_view` | Gives the AI a small picture of the image view |
 
-CARTA stops when Claude Desktop quits, if `carta_start` started it. Reloading the page is fine.
+CARTA stops when the AI app stops the server, such as when it quits, if `carta_start` started it. Reloading the page is fine.
 
 ## Testing branches
 
@@ -51,7 +120,13 @@ While CARTA runs, a file in the `.in-use/` folder of each chosen build tells oth
 
 ## Settings
 
-Optional, in `env` of the config entry:
+Optional environment variables. In JSON, add them to the `carta` entry as
+`"env": {"CARTA_ALLOW_WRITE": "1"}`. In `config.toml`, add a table:
+
+```toml
+[mcp_servers.carta.env]
+CARTA_ALLOW_WRITE = "1"
+```
 
 - `CARTA_ALLOW_WRITE`: set to `"1"` to let CARTA save images, regions, layouts and settings.
 - `CARTA_WORKSPACE`: folder that holds the clones, if it is not the parent folder.
@@ -65,7 +140,8 @@ Optional, in `env` of the config entry:
 
 `carta_start` starts CARTA in read-only mode, listening only on this computer. A snippet can still
 list folders, read images and send requests to the internet, so read the code before allowing
-`carta_run`. `carta_connect` uses CARTA as it was started, so add `--read_only_mode` and
+`carta_run`, and do not let the app always allow it. Results and pictures go to the company that runs
+the AI, which matters for unpublished data. `carta_connect` uses CARTA as it was started, so add `--read_only_mode` and
 `--host 127.0.0.1` yourself. The draft in the snippet editor and the saved `_previous` snippet are
 kept.
 
