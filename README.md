@@ -60,3 +60,7 @@ kept.
 
 `npm test` runs the unit tests. `npm run test:live -- <folder> <image file>` drives a real CARTA in
 a headless browser from `../carta_e2e_lite`, with a temporary home folder.
+
+## License
+
+GPL-3.0-or-later, the same as carta-frontend and carta-backend. See [COPYING.md](COPYING.md).
