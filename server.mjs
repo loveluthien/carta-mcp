@@ -4,7 +4,8 @@ import {StdioServerTransport} from "@modelcontextprotocol/sdk/server/stdio.js";
 import {z} from "zod";
 
 import {searchApi} from "./api-search.mjs";
-import {captureView, connectCarta, getVersion, runSnippet, shorten, startCarta, stopCarta} from "./carta.mjs";
+import {describeBuilds} from "./builds.mjs";
+import {captureView, connectCarta, getFrontendBuild, getVersion, runSnippet, shorten, startCarta, stopCarta} from "./carta.mjs";
 
 const server = new McpServer({name: "carta", version: "0.1.0"});
 
@@ -21,10 +22,30 @@ const guard = action => async args => {
 server.registerTool(
     "carta_start",
     {
-        description: "Start CARTA (radio astronomy image viewer) on this computer and open it in the browser. Call before the other tools.",
-        inputSchema: {folder: z.string().optional().describe("Absolute starting folder for images")}
+        description: "Start CARTA (radio astronomy image viewer) on this computer and open it in the browser. Call before the other tools. Choosing other builds than the running ones restarts it.",
+        inputSchema: {
+            folder: z.string().optional().describe("Absolute starting folder for images"),
+            backend: z.string().optional().describe("Branch or worktree to test, or part of its name. Default: installed"),
+            frontend: z.string().optional().describe("The same, for the frontend")
+        }
     },
-    guard(async ({folder}) => text(await startCarta(folder)))
+    guard(async args => text(await startCarta(args)))
+);
+
+server.registerTool(
+    "carta_stop",
+    {description: "Stop the CARTA that carta_start started.", inputSchema: {}},
+    guard(async () => text(await stopCarta()))
+);
+
+server.registerTool(
+    "carta_builds",
+    {
+        description: "List the local backend and frontend builds that carta_start can use.",
+        inputSchema: {},
+        annotations: {readOnlyHint: true}
+    },
+    guard(async () => text(`${describeBuilds("backend")}\n\n${describeBuilds("frontend")}`))
 );
 
 server.registerTool(
@@ -67,7 +88,7 @@ server.registerTool(
         inputSchema: {query: z.string().min(2).describe("For example: contour levels")},
         annotations: {readOnlyHint: true}
     },
-    guard(async ({query}) => text(searchApi(query, await getVersion())))
+    guard(async ({query}) => text(searchApi(query, await getVersion(), getFrontendBuild())))
 );
 
 server.registerTool(
@@ -80,8 +101,8 @@ server.registerTool(
     guard(async ({width}) => ({content: [{type: "image", data: await captureView(width), mimeType: "image/jpeg"}]}))
 );
 
-const shutdown = () => {
-    stopCarta();
+const shutdown = async () => {
+    await stopCarta();
     process.exit(0);
 };
 process.on("SIGINT", shutdown);

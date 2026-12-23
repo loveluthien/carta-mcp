@@ -30,6 +30,8 @@ Run `npm ci`, then add this to `mcpServers` in
 | Tool | What it does |
 |---|---|
 | `carta_start` | Starts CARTA and opens it in the browser |
+| `carta_stop` | Stops that CARTA |
+| `carta_builds` | Lists the backend and frontend builds that can be tested |
 | `carta_connect` | Uses a CARTA that is already open |
 | `carta_run` | Runs a snippet, and gives back its return value or error |
 | `carta_api` | Finds function names, without reading the frontend source |
@@ -37,11 +39,22 @@ Run `npm ci`, then add this to `mcpServers` in
 
 CARTA stops when Claude Desktop quits, if `carta_start` started it. Reloading the page is fine.
 
+## Testing branches
+
+`carta_start` takes a `backend` and a `frontend`: a branch, the folder name of a worktree, a link
+such as `dev-current`, or a part of a name that fits only one build. Without them it uses the
+installed CARTA. You can combine any two, such as an installed backend with a frontend branch.
+
+It finds the clones `../carta-backend` and `../carta-frontend`, and their git worktrees. It uses
+builds that exist, and does not build anything. It says when a build is older than the last commit.
+While CARTA runs, a file in the `.in-use/` folder of each chosen build tells others not to rebuild it.
+
 ## Settings
 
 Optional, in `env` of the config entry:
 
 - `CARTA_ALLOW_WRITE`: set to `"1"` to let CARTA save images, regions, layouts and settings.
+- `CARTA_WORKSPACE`: folder that holds the clones, if it is not the parent folder.
 - `CARTA_EXECUTABLE`: full path of the `carta` command. Without it, the server uses
   `/Applications/CARTA.app`, then a `carta` from Homebrew or in `/usr/local/bin`.
 - `CARTA_ARGS`: more CARTA options, as a JSON list, such as `["--port", "3010"]`.

@@ -1,8 +1,8 @@
 // Searches the list of store functions and properties, so that Claude need not read it.
-import {getApiList} from "./api-list.mjs";
+import {getApiList, getBuildApiList} from "./api-list.mjs";
 
-export function searchApi(query, version, limit = 20) {
-    const {lines, note} = getApiList(version);
+export function searchApi(query, version, build, limit = 20) {
+    const {lines, note} = build ? getBuildApiList(build) : getApiList(version);
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     const found = lines.filter(line => words.every(word => line.toLowerCase().includes(word)));
     // The app and image stores answer most questions, so show them first.

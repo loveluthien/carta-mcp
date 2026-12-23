@@ -3,9 +3,10 @@ import {execFile, spawn} from "node:child_process";
 import {randomUUID} from "node:crypto";
 import {existsSync, statSync} from "node:fs";
 import {homedir} from "node:os";
-import {resolve} from "node:path";
+import {join, resolve} from "node:path";
 import {promisify} from "node:util";
 
+import {describeBuild, findBuildByName, INSTALLED, markInUse} from "./builds.mjs";
 import {callScripting, findPorts} from "./client.mjs";
 
 const AsyncFunction = (async () => {}).constructor;
@@ -14,6 +15,7 @@ export const MAX_RESULT_CHARS = 4000;
 
 let connection; // {url, token, sessionId}
 let child;
+let running; // {key, frontend}: the builds of the child
 
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 
@@ -30,34 +32,67 @@ export function parseBackendOutput(text) {
     };
 }
 
+const APP = "/Applications/CARTA.app/Contents/Resources/app";
+
 function findCarta() {
     if (process.env.CARTA_EXECUTABLE) return process.env.CARTA_EXECUTABLE;
     // Claude Desktop starts servers with a short PATH, without Homebrew.
-    return ["/Applications/CARTA.app/Contents/Resources/app/carta-backend/bin/carta.sh", "/opt/homebrew/bin/carta", "/usr/local/bin/carta", "/usr/bin/carta"].find(existsSync) ?? "carta";
+    return [`${APP}/carta-backend/bin/carta.sh`, "/opt/homebrew/bin/carta", "/usr/local/bin/carta", "/usr/bin/carta"].find(existsSync) ?? "carta";
 }
 
-export function stopCarta() {
-    if (!child) return;
-    try {
-        // The carta command is a shell script, so signal its whole process group.
-        process.kill(-child.pid, "SIGINT");
-    } catch {
-        // It has already exited.
+/** Gives the command for a backend and a frontend build. Without a build, it uses the installed one. */
+export function getLaunch(backend, frontend) {
+    if (!backend && !frontend) return {command: findCarta(), options: [], env: {}};
+    if ((!backend || !frontend) && !existsSync(APP)) throw new Error("CARTA.app is not installed, so choose both a backend and a frontend build.");
+    return {
+        // The script of CARTA.app always adds its own frontend, so call its backend directly.
+        command: backend ? join(backend.folder, "carta_backend") : `${APP}/carta-backend/bin/carta_backend`,
+        options: [`--frontend_folder=${frontend ? frontend.folder : APP}`],
+        env: backend ? {} : {CASAPATH: `${APP}/carta-backend/etc linux`}
+    };
+}
+
+/** Stops the CARTA that this server started, and waits until it has exited. */
+export async function stopCarta() {
+    const stopped = child;
+    if (!stopped) return "No CARTA started here is running.";
+    const signal = name => {
+        try {
+            // The carta command is a shell script, so signal its whole process group.
+            process.kill(-stopped.pid, name);
+        } catch {
+            // It has already exited.
+        }
+    };
+    const exited = stopped.exitCode !== null || stopped.signalCode !== null ? Promise.resolve() : new Promise(done => stopped.once("exit", done));
+    signal("SIGINT");
+    const timer = setTimeout(() => signal("SIGKILL"), 5000);
+    await exited;
+    clearTimeout(timer);
+    return "CARTA stopped.";
+}
+
+export async function startCarta({folder = homedir(), backend, frontend} = {}) {
+    const choose = (kind, name) => (name && name !== INSTALLED ? findBuildByName(kind, name) : undefined);
+    const builds = {backend: choose("backend", backend), frontend: choose("frontend", frontend)};
+    const key = JSON.stringify([builds.backend?.folder, builds.frontend?.folder]);
+    if (child) {
+        if (key === running?.key || (!backend && !frontend)) return `CARTA is already running (session ${connection?.sessionId}).`;
+        await stopCarta();
     }
-    child = undefined;
-}
-
-export async function startCarta(folder = homedir()) {
-    if (child) return `CARTA is already running (session ${connection.sessionId}).`;
     const cwd = resolve(folder.replace(/^~(?=\/|$)/, homedir()));
     if (!existsSync(cwd) || !statSync(cwd).isDirectory()) throw new Error(`Not a folder: ${cwd}`);
 
     const extra = process.env.CARTA_ARGS ? JSON.parse(process.env.CARTA_ARGS) : [];
     // Scripting can run any code in the CARTA page, so listen on this machine only, and write no files.
     const canWrite = process.env.CARTA_ALLOW_WRITE === "1";
-    const options = ["--enable_scripting", "--host", "127.0.0.1", ...(canWrite ? [] : ["--read_only_mode"]), ...extra];
-    const started = spawn(findCarta(), options, {cwd, detached: true, stdio: ["ignore", "pipe", "pipe"]});
+    const launch = getLaunch(builds.backend, builds.frontend);
+    const options = [...launch.options, "--enable_scripting", "--host", "127.0.0.1", ...(canWrite ? [] : ["--read_only_mode"]), ...extra];
+    const started = spawn(launch.command, options, {cwd, env: {...process.env, ...launch.env}, detached: true, stdio: ["ignore", "pipe", "pipe"]});
     child = started;
+    running = {key, frontend: builds.frontend};
+    connection = undefined;
+    const unmark = started.pid ? [builds.backend, builds.frontend].filter(Boolean).map(build => markInUse(build.folder, started.pid)) : [];
 
     let output = "";
     let failure;
@@ -69,16 +104,22 @@ export async function startCarta(folder = homedir()) {
             connection = {url: found.url ?? connection?.url, token: found.token ?? connection?.token, sessionId: found.sessionId};
         }
     };
-    connection = undefined;
+    const forget = () => {
+        unmark.forEach(undo => undo());
+        if (child !== started) return;
+        child = undefined;
+        running = undefined;
+        connection = undefined;
+    };
     started.stdout.on("data", read);
     started.stderr.on("data", read);
-    started.on("error", error => (failure = `Cannot start CARTA: ${error.message}. Set CARTA_EXECUTABLE to its full path.`));
+    started.on("error", error => {
+        failure = `Cannot start CARTA: ${error.message}. Set CARTA_EXECUTABLE to its full path.`;
+        forget();
+    });
     started.on("exit", code => {
-        failure ??= `CARTA exited (code ${code}).`;
-        if (child === started) {
-            child = undefined;
-            connection = undefined;
-        }
+        failure ??= `CARTA exited (code ${code}). ${output.trim().slice(0, 600)}`;
+        forget();
     });
 
     const deadline = Date.now() + START_TIMEOUT_MS;
@@ -86,22 +127,29 @@ export async function startCarta(folder = homedir()) {
         if (failure) throw new Error(failure);
         if (connection?.url) {
             await waitUntilReady();
-            return `CARTA started${canWrite ? "" : " in read-only mode"} (session ${connection.sessionId}).`;
+            const parts = [`CARTA started${canWrite ? "" : " in read-only mode"} (session ${connection.sessionId}).`];
+            if (backend || frontend) {
+                for (const kind of ["backend", "frontend"]) parts.push(`${kind}: ${builds[kind] ? describeBuild(builds[kind]) : INSTALLED}`);
+            }
+            // A backend and a frontend that do not fit together show an alert, such as for the ICD version.
+            const alert = await runSnippet("return app.alertStore.alertVisible ? String(app.alertStore.alertText) : null").catch(() => null);
+            if (alert && alert !== "null") parts.push(`CARTA shows an alert: ${JSON.parse(alert)}`);
+            return parts.join("\n");
         }
         await sleep(200);
     }
-    stopCarta();
+    await stopCarta();
     throw new Error("CARTA started, but no browser session connected in time.");
 }
 
 export async function connectCarta(sessionId, port) {
-    const running = await findPorts();
-    const matches = port ? running.filter(p => p === port) : running;
+    const ports = await findPorts();
+    const matches = port ? ports.filter(p => p === port) : ports;
     if (matches.length !== 1) {
         throw new Error(matches.length ? `Several CARTA backends are running. Give a port: ${matches.join(", ")}` : "No matching local CARTA backend is running.");
     }
     const previous = connection;
-    connection = {url: `http://127.0.0.1:${matches[0]}`, token: process.env.CARTA_AUTH_TOKEN, sessionId};
+    connection = {url: `http://127.0.0.1:${matches[0]}`, token: process.env.CARTA_AUTH_TOKEN, sessionId, isExternal: true};
     try {
         await waitUntilReady(5000);
     } catch (error) {
@@ -117,6 +165,9 @@ async function callAction(path, action, parameters = [], timeoutMs = 30000) {
 }
 
 const getValue = (target, variable) => callAction("", "fetchParameter", [{macroTarget: target, macroVariable: variable}]);
+
+/** Gives the chosen frontend build, when the connection is to the CARTA that uses it. */
+export const getFrontendBuild = () => (connection?.isExternal ? undefined : running?.frontend);
 
 /** Gives the version of the open page, or of the installed CARTA when none is open. */
 export async function getVersion() {

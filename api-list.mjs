@@ -56,6 +56,14 @@ export function makeApiList(ref, repository = REPOSITORY) {
     return [...lines].sort();
 }
 
+const buildLists = new Map();
+
+/** Gives {lines, note} for a frontend build, from the commit of its worktree. */
+export function getBuildApiList({path, commit}) {
+    if (!buildLists.has(commit)) buildLists.set(commit, makeApiList(commit, path));
+    return {lines: buildLists.get(commit), note: ""};
+}
+
 /** Gives {lines, note} for a version. The note says when the list is for another version. */
 export function getApiList(version) {
     const known = /^\d+\.\d+\.\d+[\w.-]*$/.test(version ?? "");

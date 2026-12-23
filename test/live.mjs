@@ -1,4 +1,4 @@
-// Drives a real CARTA through the MCP server. Usage: node test/live.mjs <image folder> <image file>
+// Drives a real CARTA through the MCP server. Usage: node test/live.mjs <image folder> <image file> [backend] [frontend]
 // CARTA's settings go to a temporary home folder, so ~/.carta is not touched.
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
@@ -10,7 +10,7 @@ import {Client} from "@modelcontextprotocol/sdk/client/index.js";
 import {StdioClientTransport} from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const canWrite = process.env.CARTA_ALLOW_WRITE === "1";
-const [folder, file] = process.argv.slice(2);
+const [folder, file, backend, frontend] = process.argv.slice(2);
 if (!file) throw new Error("Usage: node test/live.mjs <image folder> <image file>");
 const here = path => fileURLToPath(new URL(path, import.meta.url));
 const home = mkdtempSync(join(tmpdir(), "carta-mcp-"));
@@ -49,7 +49,9 @@ try {
     console.log(tools.map(t => t.name).join(" "), `${JSON.stringify(tools).length} characters of definitions`);
     assert.ok((await call("carta_run", {code: "return 1"})).isError, "must fail before the start");
     openWhenReady();
-    assert.equal((await call("carta_start", {folder})).text.includes("read-only"), !canWrite);
+    const started = await call("carta_start", {folder, backend, frontend});
+    assert.equal(started.text.includes("read-only"), !canWrite);
+    assert.doesNotMatch(started.text, /alert/);
     assert.equal((await call("carta_run", {code: "return !!app.alertStore.alertVisible"})).text, "false");
     const opened = await call("carta_run", {
         code: `const f = await app.openFile(${JSON.stringify(folder)}, ${JSON.stringify(file)});
@@ -78,6 +80,8 @@ return {channel: f.requiredChannel, colormap: f.renderConfig.colorMap, width: i.
     const view = await call("carta_view");
     assert.equal(view.type, "image");
     if (process.env.VIEW_FILE) writeFileSync(process.env.VIEW_FILE, Buffer.from(view.data, "base64"));
+    assert.equal((await call("carta_stop")).text, "CARTA stopped.");
+    assert.ok((await call("carta_run", {code: "return 1"})).isError, "must fail after the stop");
     console.log("live test passed");
 } finally {
     browser?.kill();
