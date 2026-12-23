@@ -1,0 +1,62 @@
+# carta-mcp
+
+A local MCP server that lets Claude Desktop's Chat tab control CARTA. Claude writes JavaScript
+snippets, and the server runs them in the CARTA page through CARTA's scripting interface. It works
+with a released CARTA (tested with 6.0.0).
+
+The server follows the CARTA that is installed, so CARTA.app can upgrade at any time. `api/` holds
+the functions that Claude can look up, one list for each CARTA version. For a new version, the server
+makes the list from the `v<version>` tag in `../carta-frontend`. If the clone does not have the tag
+yet, the server uses its newest list and says so. To get new tags:
+
+```bash
+git -C ../carta-frontend fetch --tags
+```
+
+## Install
+
+Run `npm ci`, then add this to `mcpServers` in
+`~/Library/Application Support/Claude/claude_desktop_config.json`, and restart Claude Desktop:
+
+```json
+"carta": {
+  "command": "/absolute/path/to/node",
+  "args": ["/absolute/path/to/carta-mcp/server.mjs"]
+}
+```
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `carta_start` | Starts CARTA and opens it in the browser |
+| `carta_connect` | Uses a CARTA that is already open |
+| `carta_run` | Runs a snippet, and gives back its return value or error |
+| `carta_api` | Finds function names, without reading the frontend source |
+| `carta_view` | Gives Claude a small picture of the image view |
+
+CARTA stops when Claude Desktop quits, if `carta_start` started it. Reloading the page is fine.
+
+## Settings
+
+Optional, in `env` of the config entry:
+
+- `CARTA_ALLOW_WRITE`: set to `"1"` to let CARTA save images, regions, layouts and settings.
+- `CARTA_EXECUTABLE`: full path of the `carta` command. Without it, the server uses
+  `/Applications/CARTA.app`, then a `carta` from Homebrew or in `/usr/local/bin`.
+- `CARTA_ARGS`: more CARTA options, as a JSON list, such as `["--port", "3010"]`.
+- `CARTA_AUTH_TOKEN`: needed for `carta_connect`. Start CARTA with the same variable and
+  `--enable_scripting`.
+
+## Safety
+
+`carta_start` starts CARTA in read-only mode, listening only on this computer. A snippet can still
+list folders, read images and send requests to the internet, so read the code before allowing
+`carta_run`. `carta_connect` uses CARTA as it was started, so add `--read_only_mode` and
+`--host 127.0.0.1` yourself. The draft in the snippet editor and the saved `_previous` snippet are
+kept.
+
+## Test
+
+`npm test` runs the unit tests. `npm run test:live -- <folder> <image file>` drives a real CARTA in
+a headless browser from `../carta_e2e_lite`, with a temporary home folder.

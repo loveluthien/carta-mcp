@@ -1,0 +1,2762 @@
+AlertStore: alertIcon: IconName | MaybeElement
+AlertStore: alertText: string | React.ReactNode
+AlertStore: alertType: AlertType
+AlertStore: dismissAlert()
+AlertStore: handleInteractiveAlertClosed(isConfirmed: boolean)
+AlertStore: interactiveAlertText: string | React.ReactNode
+AlertStore: isAlertVisible: boolean
+AlertStore: shouldShowDashboardLink: boolean
+AlertStore: showAlert(text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false)
+AlertStore: showInteractiveAlert(text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false)
+AlertStore: showRetryAlert(text: string | React.ReactNode, icon?: IconName | MaybeElement, shouldShowDashboard = false)
+AlertStore: static get Instance
+AnimatorStore: animate()
+AnimatorStore: animationMode: AnimationMode
+AnimatorStore: async startAnimation()
+AnimatorStore: frameRate: number
+AnimatorStore: get frameInterval
+AnimatorStore: get isServerAnimationActive
+AnimatorStore: get shouldStartAnimationDisable
+AnimatorStore: isAnimationActive: boolean
+AnimatorStore: maxFrameRate: number
+AnimatorStore: maxStep: number
+AnimatorStore: minFrameRate: number
+AnimatorStore: minStep: number
+AnimatorStore: playMode: PlayMode
+AnimatorStore: setAnimationMode(val: AnimationMode)
+AnimatorStore: setFrameRate(val: number)
+AnimatorStore: setStep(val: number)
+AnimatorStore: static get Instance
+AnimatorStore: step: number
+AnimatorStore: stopAnimation()
+AppStore: activeImage: ImageItem | null
+AppStore: activeLayer: ImageViewLayer
+AppStore: activeWorkspace: Workspace | undefined
+AppStore: addFrame(ack: CARTA.IOpenFileAck, directory: string, isLelExpr: boolean, hdu: string, isGenerated: boolean = false, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true): boolean
+AppStore: addPreviewFrame(ack: any, directory: string, hdu: string, sourceFileId: number | undefined, pvGeneratorWidgetStore: PvGeneratorWidgetStore)
+AppStore: addRegionsInBatch(frame: FrameStore, regions: [string, CARTA.IRegionInfo][], regionStyleMap: Map<string, CARTA.IRegionStyle>, startIndex: number, count: number)
+AppStore: alertStore: AlertStore
+AppStore: animatorStore: AnimatorStore
+AppStore: apiService: ApiService
+AppStore: appendConcatFile(stokesFiles: CARTA.IStokesFile[], directory: string, hdu: string)
+AppStore: async appendCatalog(directory: string, file: string, previewDataSize: number, type: CARTA.CatalogFileType)
+AppStore: async appendFile(path: string, filename?: string, hdu?: string, isImageArithmetic: boolean = false, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true)
+AppStore: async closeFile(frame: FrameStore, shouldConfirmClose: boolean = true)
+AppStore: async exportRegions(directory: string, file: string, coordType: CARTA.CoordinateType, fileType: RegionFileType, exportRegions: number[], shouldOverwrite: boolean = false, targetFrame?: FrameStore)
+AppStore: async getFileList(directory: string)
+AppStore: async importRegion(directory: string, file: string, type: CARTA.FileType | CARTA.CatalogFileType, targetFrame?: FrameStore)
+AppStore: async loadConcatStokes(stokesFiles: CARTA.IStokesFile[], directory: string, hdu: string)
+AppStore: async loadDefaultFiles()
+AppStore: async loadFile(path: string, filename: string, hdu: string, isImageArithmetic: boolean, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true)
+AppStore: async loadRemoteFile(remoteRequest: CARTA.IRemoteFileRequest)
+AppStore: async loadWorkspace(name: string, isKey = false)
+AppStore: async matchAllSpatial()
+AppStore: async onReconnectAlertClosed()
+AppStore: async openFile(path: string, filename?: string, hdu?: string, isImageArithmetic?: boolean, shouldUpdateStartingDirectory: boolean = true)
+AppStore: async requestFitting(message: CARTA.IFittingRequest)
+AppStore: async requestMoment(message: CARTA.IMomentRequest, frame: FrameStore)
+AppStore: async requestPV(message: CARTA.IPvRequest, frame: FrameStore, shouldKeepExisting: boolean)
+AppStore: async requestPreviewPV(message: CARTA.IPvRequest, frame: FrameStore, id: string)
+AppStore: async saveFile(directory: string, filename: string, fileType: CARTA.FileType, regionId?: number, channels?: number[], stokes?: number[], shouldDropDegenerateAxes?: boolean, restFreq?: number, shouldOverwrite: boolean = false)
+AppStore: async saveWorkspace(name: string)
+AppStore: async setAllReferences(frame: FrameStore)
+AppStore: async setSpatialMatchingEnabled(frame: FrameStore, isEnabled: boolean)
+AppStore: async setSpatialReference(frame: FrameStore, shouldShowColorBlendingAlert = true)
+AppStore: async waitForImageData()
+AppStore: backendService: BackendService
+AppStore: cancelCubeHistogramRequest(fileId: number = -1)
+AppStore: cancelRequestingMoment(fileId: number = -1)
+AppStore: cancelRequestingPV(fileId: number = -1, previewId?: number)
+AppStore: catalogStore: CatalogStore
+AppStore: channelMapStore: ChannelMapStore
+AppStore: clearRasterScalingReference()
+AppStore: clearSpatialReference()
+AppStore: clearSpectralReference()
+AppStore: closeCurrentFile(shouldConfirmClose: boolean = false)
+AppStore: closeImage(image: ImageViewItem, shouldConfirmClose: boolean = true)
+AppStore: closeOtherFiles(frame: FrameStore, shouldConfirmClose: boolean = true)
+AppStore: closeOtherImages(frame: FrameStore)
+AppStore: closeWorkspace()
+AppStore: contourDataSource: FrameStore | null
+AppStore: copySelectedRegion(): boolean
+AppStore: decreaseImageRatio()
+AppStore: delay(time: number)
+AppStore: deleteAllAnnotations()
+AppStore: deleteAllRegions()
+AppStore: deleteAllRegularRegions()
+AppStore: deleteRegion(region: RegionStore)
+AppStore: deleteSelectedRegions(): boolean
+AppStore: deleteWorkspace(name: string)
+AppStore: dialogStore: DialogStore
+AppStore: dynamicLayoutStore: DynamicLayoutStore
+AppStore: endFileLoading()
+AppStore: endFileSaving()
+AppStore: exportImage(imageRatio: number)
+AppStore: fetchParameter(val: any)
+AppStore: fileBrowserStore: FileBrowserStore
+AppStore: fullViewHeight: number
+AppStore: fullViewWidth: number
+AppStore: get activeFrame: FrameStore | null
+AppStore: get activeFrameFileId: number | undefined
+AppStore: get activeFrameIndex: number
+AppStore: get activeImageIndex: number
+AppStore: get catalogNextFileId: number
+AppStore: get catalogNum: number
+AppStore: get contourFrames: Map<FrameStore, FrameStore[]>
+AppStore: get estimatedTaskRemainingTime: number | undefined
+AppStore: get focusedRegion: RegionStore | null
+AppStore: get frameChannels: number[]
+AppStore: get frameMap: Map<number, FrameStore>
+AppStore: get frameNames: OptionProps[]
+AppStore: get frameNum: number
+AppStore: get frameOptions: FrameOption[]
+AppStore: get frameStokes: number[]
+AppStore: get frames: FrameStore[]
+AppStore: get frontendVersion: string
+AppStore: get isAppendFileDisabled: boolean
+AppStore: get isDarkTheme: boolean
+AppStore: get isFrameLockedToContour
+AppStore: get isOpenFileDisabled: boolean
+AppStore: get modifierString
+AppStore: get pixelRatio: number
+AppStore: get spatialAndSpectalMatchedFileIds: number[]
+AppStore: get vectorOverlayFrames: Map<FrameStore, FrameStore[]>
+AppStore: getAppContainer(): HTMLElement | null
+AppStore: getEnumSnapshots = getEnumSnapshotsFromRegistry
+AppStore: getFrame(fileId: number)
+AppStore: getFrameIndex(fileId: number): number
+AppStore: getFrameName(fileId: number)
+AppStore: getImageDataUrl(backgroundColor: string)
+AppStore: handleCatalogFilterStream(catalogFilter: CARTA.CatalogFilterResponse)
+AppStore: handleContourImageStream(contourImageData: CARTA.ContourImageData)
+AppStore: handleErrorStream(errorData: CARTA.ErrorData)
+AppStore: handleFileProgressStream(fileProgress: CARTA.ListProgress)
+AppStore: handleFittingProgressStream(fittingProgress: CARTA.FittingProgress)
+AppStore: handleMomentProgressStream(momentProgress: CARTA.MomentProgress)
+AppStore: handlePvPreviewStream(pvPreviewData: CARTA.PvPreviewData)
+AppStore: handlePvProgressStream(pvProgress: CARTA.PvProgress)
+AppStore: handleRegionHistogramStream(regionHistogramData: CARTA.RegionHistogramData)
+AppStore: handleRegionStatsStream(regionStatsData: CARTA.RegionStatsData)
+AppStore: handleScriptingRequest(request: CARTA.IScriptingRequest)
+AppStore: handleSpatialProfileStream(spatialProfileData: CARTA.ISpatialProfileData)
+AppStore: handleSpectralProfileStream(spectralProfileData: CARTA.SpectralProfileData)
+AppStore: handleThemeChange(isDarkMode: boolean)
+AppStore: handleTileStream(tileStreamDetails: TileStreamDetails)
+AppStore: handleVectorTileStream(vectorTileData: CARTA.VectorOverlayTileData)
+AppStore: helpStore: HelpStore
+AppStore: hideSplashScreen()
+AppStore: hipsQueryStore = HipsQueryStore.Instance
+AppStore: hoveredFrame: FrameStore | null
+AppStore: imageFittingStore: ImageFittingStore
+AppStore: imageRatio: number
+AppStore: imageViewConfigStore = ImageViewConfigStore.Instance
+AppStore: isActiveImage(image: ImageItem): boolean
+AppStore: isAstReady: boolean
+AppStore: isCartaComputeReady: boolean
+AppStore: isCursorFrozen: boolean
+AppStore: isCursorMirrored: boolean
+AppStore: isExportingImage: boolean
+AppStore: isFileLoading: boolean
+AppStore: isFileSaving: boolean
+AppStore: isLoadingMultipleFiles: boolean
+AppStore: isLoadingWorkspace: boolean
+AppStore: isResumingSession: boolean
+AppStore: isSplashScreenVisible: boolean
+AppStore: isToolbarExpanded: boolean
+AppStore: layoutStore: LayoutStore
+AppStore: listEnumSnapshots = listEnumSnapshotsFromRegistry
+AppStore: logStore: LogStore
+AppStore: matchAllRasterScaling()
+AppStore: matchAllSpectral()
+AppStore: newRelease: string
+AppStore: nextImage()
+AppStore: openConcatFile(stokesFiles: CARTA.IStokesFile[], directory: string, hdu: string)
+AppStore: overlaySettings: OverlaySettings
+AppStore: pasteRegion(): boolean
+AppStore: preferenceStore: PreferenceStore
+AppStore: prevImage()
+AppStore: previewFrames: ObservableMap<number, FrameStore>
+AppStore: rasterScalingReference: FrameStore | null
+AppStore: recalculateRequirements()
+AppStore: regionClipboard: RegionClipboardData | null
+AppStore: regionHistograms: Map<number, ObservableMap<number, ObservableMap<number, CARTA.IRegionHistogramData>>>
+AppStore: regionStats: Map<number, ObservableMap<number, ObservableMap<number, CARTA.RegionStatsData>>>
+AppStore: removeAllFrames()
+AppStore: removeCatalog(fileId: number, catalogWidgetId: string, catalogComponentId?: string)
+AppStore: removePreviewFrame(previewId: number)
+AppStore: reorderFrame(oldIndex: number, newIndex: number, length: number)
+AppStore: requestCubeHistogram(fileId: number = -1)
+AppStore: resetCursorRegionSpectralProfileProgress(fileId: FileId)
+AppStore: resetImageRatio()
+AppStore: resetRegionSpectralProfileProgress(regionId: RegionId)
+AppStore: restartTaskProgress()
+AppStore: scriptingService: ScriptingService
+AppStore: sendCatalogFilter(catalogFilter: CARTA.ICatalogFilterRequest)
+AppStore: setActiveImage(activeImage: ImageItem | null)
+AppStore: setActiveImageById(type: ImageType, id: number)
+AppStore: setActiveImageByIndex(index: number)
+AppStore: setAppContainer(container: HTMLElement | null)
+AppStore: setAstReady(isReady: boolean)
+AppStore: setAutoTheme()
+AppStore: setCanvasUpdated()
+AppStore: setChannelsByFrame(frame: FrameStore)
+AppStore: setContourDataSource(frame: FrameStore)
+AppStore: setCursorFrozen(isFrozen: boolean)
+AppStore: setDarkTheme()
+AppStore: setHoveredFrame(frame: FrameStore)
+AppStore: setImageRatio(val: number)
+AppStore: setImageViewDimensions(w: number, h: number)
+AppStore: setIsCanvasUpdated(isUpdated: boolean)
+AppStore: setIsExportingImage(isExporting: boolean)
+AppStore: setLightTheme()
+AppStore: setLoadingMultipleFiles(isLoadingMultipleFiles: boolean)
+AppStore: setMatchingEnabled(isSpatial: boolean, isSpectral: boolean)
+AppStore: setRasterScalingMatchingEnabled(frame: FrameStore, isEnabled: boolean)
+AppStore: setRasterScalingReference(frame: FrameStore)
+AppStore: setShowNewRelease(shouldShow: boolean)
+AppStore: setSpectralMatchingEnabled(frame: FrameStore, isEnabled: boolean)
+AppStore: setSpectralMatchingType(spectralMatchingType: SpectralType)
+AppStore: setSpectralReference(frame: FrameStore)
+AppStore: setTheme(theme: string)
+AppStore: setToolbarExpanded(isExpanded: boolean)
+AppStore: setUsername(username: string)
+AppStore: shouldMatchMoment: boolean
+AppStore: shouldShowNewRelease: boolean
+AppStore: shouldSyncContourToFrame: boolean
+AppStore: shouldSyncFrameToContour: boolean
+AppStore: showSplashScreen()
+AppStore: snippetStore: SnippetStore
+AppStore: spatialProfiles: Map<string, SpatialProfileStore>
+AppStore: spatialReference: FrameStore | null
+AppStore: spectralMatchingType: SpectralType
+AppStore: spectralProfiles: Map<FileId, ObservableMap<RegionId, SpectralProfileStore>>
+AppStore: spectralReference: FrameStore | null
+AppStore: startFileLoading()
+AppStore: startFileSaving()
+AppStore: static DEFAULT_STATS_TYPES = [ CARTA.StatsType.NumPixels, CARTA.StatsType.Sum, CARTA.StatsType.FluxDensity, C
+AppStore: static get Instance
+AppStore: systemTheme: string
+AppStore: taskCurrentTime: number
+AppStore: taskProgress: number
+AppStore: taskStartTime: number
+AppStore: telemetryService: TelemetryService
+AppStore: tileService: TileService
+AppStore: toggleActiveLayer()
+AppStore: toggleCursorFrozen()
+AppStore: toggleCursorMirror()
+AppStore: toggleFrameContourLock()
+AppStore: toggleMomentToMatch()
+AppStore: toggleRasterScalingMatching(frame: FrameStore)
+AppStore: toggleSpatialMatching(frame: FrameStore)
+AppStore: toggleSpectralMatching(frame: FrameStore)
+AppStore: toggleToolbarExpanded()
+AppStore: updateActiveImage(image: ImageItem)
+AppStore: updateActiveImageByFrame(frame: FrameStore)
+AppStore: updateActiveLayer(layer: ImageViewLayer)
+AppStore: updateCatalogProfile(fileId: number, frame: FrameStore): string
+AppStore: updateChannels(updates: ChannelUpdate[])
+AppStore: updateHistogram(fileId: number, stokes: number, channel: number)
+AppStore: updateLayerPixelRatio(layerRef)
+AppStore: updateTaskProgress(progress: number)
+AppStore: username: string
+AppStore: widgetsStore: WidgetsStore
+AppStore: zIndexManager = new FloatingObjzIndexManager()
+CatalogOnlineQueryConfigStore: catalogDB: CatalogDatabase
+CatalogOnlineQueryConfigStore: centerPixelCoord: {x: string | undefined; y: string | undefined}
+CatalogOnlineQueryConfigStore: convertToDeg(pixelCoords: Point2D, system?: SystemType, precision?: string): {x: string | undefined; y: string | undefined}
+CatalogOnlineQueryConfigStore: convertToPixel(coords: Point2D, precision?: string): {x: number | undefined; y: number | undefined} | null
+CatalogOnlineQueryConfigStore: coordsFormat: NumberFormatType
+CatalogOnlineQueryConfigStore: coordsType: CatalogSystemType
+CatalogOnlineQueryConfigStore: get activeFrame
+CatalogOnlineQueryConfigStore: get canLoadVizier: boolean
+CatalogOnlineQueryConfigStore: get centerPixelCoordAsPoint2D: Point2D
+CatalogOnlineQueryConfigStore: get isObjectSearchDisabled: boolean
+CatalogOnlineQueryConfigStore: get maxRadius: number
+CatalogOnlineQueryConfigStore: get radiusAsArcm: number
+CatalogOnlineQueryConfigStore: get radiusAsArcs: number
+CatalogOnlineQueryConfigStore: get radiusAsDeg: number
+CatalogOnlineQueryConfigStore: get searchRadiusInDegree: number
+CatalogOnlineQueryConfigStore: get selectedVizierSource: (VizierResource | undefined)[]
+CatalogOnlineQueryConfigStore: get shouldShowVizierResult: boolean
+CatalogOnlineQueryConfigStore: get vizierTable: VizierItem[]
+CatalogOnlineQueryConfigStore: isObjectQuerying: boolean
+CatalogOnlineQueryConfigStore: isPointSelectionEnabled: boolean
+CatalogOnlineQueryConfigStore: isQuerying: boolean
+CatalogOnlineQueryConfigStore: maxObject: number
+CatalogOnlineQueryConfigStore: objectName: string
+CatalogOnlineQueryConfigStore: radiusUnits: RadiusUnits
+CatalogOnlineQueryConfigStore: removeVizierSelectedTable(table: string)
+CatalogOnlineQueryConfigStore: resetMaxObjects()
+CatalogOnlineQueryConfigStore: resetObjectName()
+CatalogOnlineQueryConfigStore: resetSearchRadius()
+CatalogOnlineQueryConfigStore: resetVizier()
+CatalogOnlineQueryConfigStore: resetVizierSelectedTable()
+CatalogOnlineQueryConfigStore: searchRadius: number
+CatalogOnlineQueryConfigStore: setCatalogDB(db: CatalogDatabase)
+CatalogOnlineQueryConfigStore: setCoordsFormat(format: NumberFormatType)
+CatalogOnlineQueryConfigStore: setCoordsType(type: CatalogSystemType)
+CatalogOnlineQueryConfigStore: setFrameCenter()
+CatalogOnlineQueryConfigStore: setMaxObjects(size: number)
+CatalogOnlineQueryConfigStore: setObjectName(object: string)
+CatalogOnlineQueryConfigStore: setObjectQueryStatus(isQuerying: boolean)
+CatalogOnlineQueryConfigStore: setPointSelection()
+CatalogOnlineQueryConfigStore: setQueryStatus(isQuerying: boolean)
+CatalogOnlineQueryConfigStore: setRadiusUnits(units: RadiusUnits)
+CatalogOnlineQueryConfigStore: setSearchRadius(radius: number)
+CatalogOnlineQueryConfigStore: setVizierKeyWords(keyWords: string)
+CatalogOnlineQueryConfigStore: setVizierQueryResult(resources: Map<string, VizierResource>)
+CatalogOnlineQueryConfigStore: static MAX_OBJECTS = 10000000
+CatalogOnlineQueryConfigStore: static MIN_OBJECTS = 1
+CatalogOnlineQueryConfigStore: static OBJECT_SIZE = 1000
+CatalogOnlineQueryConfigStore: static QUERY_DEG_PRECISION = "10"
+CatalogOnlineQueryConfigStore: static get Instance
+CatalogOnlineQueryConfigStore: updateCenterPixelCoord(center: Point2D)
+CatalogOnlineQueryConfigStore: updateVizierSelectedTable(table: VizierItem)
+CatalogOnlineQueryConfigStore: vizierKeyWords: string
+CatalogOnlineQueryConfigStore: vizierResource: Map<string, VizierResource>
+CatalogOnlineQueryConfigStore: vizierSelectedTableName: VizierItem[]
+CatalogOnlineQueryProfileStore: catalogControlHeader: Map<string, ControlHeader>
+CatalogOnlineQueryProfileStore: catalogHeader: Array<CARTA.CatalogHeader>
+CatalogOnlineQueryProfileStore: catalogInfo: CatalogInfo
+CatalogOnlineQueryProfileStore: filterColumnData(catalogColumn: [], filterConfig: CARTA.FilterConfig): number[]
+CatalogOnlineQueryProfileStore: get initCatalogControlHeader
+CatalogOnlineQueryProfileStore: get isLoadingOntoImage
+CatalogOnlineQueryProfileStore: get maxRows
+CatalogOnlineQueryProfileStore: get shouldUpdateData
+CatalogOnlineQueryProfileStore: get updateRequestDataSize
+CatalogOnlineQueryProfileStore: initFilterIndexMap()
+CatalogOnlineQueryProfileStore: initSortedIndexMap()
+CatalogOnlineQueryProfileStore: numVisibleRows: number
+CatalogOnlineQueryProfileStore: resetCatalogFilterRequest()
+CatalogOnlineQueryProfileStore: resetFilterRequest(filterConfigs?: CARTA.FilterConfig[])
+CatalogOnlineQueryProfileStore: setMaxRows(maxRows: number)
+CatalogOnlineQueryProfileStore: setSortingInfo(columnName: string, sortingType: CARTA.SortingType | null)
+CatalogOnlineQueryProfileStore: updateCatalogData(catalogFilter: CARTA.CatalogFilterResponse, catalogData: Map<number, ProcessedColumnData>)
+CatalogOnlineQueryProfileStore: updateSortedIndexMap()
+CatalogPlotWidgetStore: dragMode: DragMode
+CatalogPlotWidgetStore: fitting: Fitting | null
+CatalogPlotWidgetStore: get fittingResultString: string
+CatalogPlotWidgetStore: get isFittingResultVisible: boolean
+CatalogPlotWidgetStore: get isHistogramAutoScaledX
+CatalogPlotWidgetStore: get isScatterAutoScaled
+CatalogPlotWidgetStore: get isStatisticEnabled: boolean
+CatalogPlotWidgetStore: get isStatisticResultVisible: boolean
+CatalogPlotWidgetStore: get statisticString: string
+CatalogPlotWidgetStore: histogramBorder: XBorder | undefined
+CatalogPlotWidgetStore: indicatorInfo: Point2D | undefined
+CatalogPlotWidgetStore: initLinearFitting()
+CatalogPlotWidgetStore: initStatistic()
+CatalogPlotWidgetStore: isLogScaleY: boolean
+CatalogPlotWidgetStore: minMaxX: {minVal: number; maxVal: number} | null
+CatalogPlotWidgetStore: nBinX: number | undefined
+CatalogPlotWidgetStore: plotType: CatalogPlotType
+CatalogPlotWidgetStore: scatterBorder: Border | undefined
+CatalogPlotWidgetStore: setColumnX(columnName: string)
+CatalogPlotWidgetStore: setColumnY(columnName: string)
+CatalogPlotWidgetStore: setDragMode(mode: DragMode)
+CatalogPlotWidgetStore: setFitting(value: Fitting | null)
+CatalogPlotWidgetStore: setHistogramXBorder(xborder: XBorder)
+CatalogPlotWidgetStore: setIndicator(val: Point2D)
+CatalogPlotWidgetStore: setLogScaleY(isLogScaleY: boolean)
+CatalogPlotWidgetStore: setMinMaxX(value: {minVal: number; maxVal: number} | null)
+CatalogPlotWidgetStore: setNumBinsX(val: number)
+CatalogPlotWidgetStore: setScatterborder(border: Border)
+CatalogPlotWidgetStore: setStatistic(value: Statistic)
+CatalogPlotWidgetStore: setStatisticColumn(columnName: string)
+CatalogPlotWidgetStore: statistic: Statistic | null
+CatalogPlotWidgetStore: statisticColumnName: string
+CatalogPlotWidgetStore: xColumnName: string
+CatalogPlotWidgetStore: yColumnName: string | undefined
+CatalogProfileStore: catalogControlHeader: Map<string, ControlHeader>
+CatalogProfileStore: catalogHeader: Array<CARTA.CatalogHeader>
+CatalogProfileStore: catalogInfo: CatalogInfo
+CatalogProfileStore: get columnIndices: Array<number>
+CatalogProfileStore: get initCatalogControlHeader
+CatalogProfileStore: get initCatalogFilterRequest: CARTA.ICatalogFilterRequest
+CatalogProfileStore: get isLoadingOntoImage
+CatalogProfileStore: get shouldUpdateData: boolean
+CatalogProfileStore: get updateRequestDataSize
+CatalogProfileStore: maxRows: number
+CatalogProfileStore: numVisibleRows: number
+CatalogProfileStore: resetCatalogFilterRequest()
+CatalogProfileStore: resetFilterRequest()
+CatalogProfileStore: setCatalogHeader(catalogHeader: Array<CARTA.CatalogHeader>)
+CatalogProfileStore: setMaxRows(maxRows: number)
+CatalogProfileStore: setNumVisibleRows(val: number)
+CatalogProfileStore: setSortingInfo(columnName: string, sortingType: CARTA.SortingType | null)
+CatalogProfileStore: setSubsetEndIndex(val: number)
+CatalogProfileStore: setUserFilter(catalogFilterRequest: CARTA.CatalogFilterRequest)
+CatalogProfileStore: static INIT_TABLE_ROWS = 50
+CatalogProfileStore: subsetEndIndex: number
+CatalogProfileStore: updateCatalogData(catalogFilter: CARTA.CatalogFilterResponse, catalogData: Map<number, ProcessedColumnData>)
+CatalogStore: addCatalog(fileId: number, size: number)
+CatalogStore: catalogCounts: Map<number, number>
+CatalogStore: catalogPlots: Map<string, ObservableMap<number, string>>
+CatalogStore: catalogProfileStores: Map<number, CatalogProfileStore | CatalogOnlineQueryProfileStore>
+CatalogStore: catalogProfiles: Map<string, number>
+CatalogStore: catalogWidgets: Map<number, string>
+CatalogStore: clearCatalogPlotsByComponentId(componentId: string)
+CatalogStore: clearCatalogPlotsByFileId(fileId: number)
+CatalogStore: clearCatalogPlotsByWidgetId(widgetId: string)
+CatalogStore: clearImageCoordsData(fileId: number)
+CatalogStore: closeAssociatedCatalog(imageFileId: number)
+CatalogStore: convertToImageCoordinate(fileId: number, xData: Array<number>, yData: Array<number>, wcsInfo: AST.FrameSet, xUnit: string, yUnit: string, catalogFrame: CatalogSystemType, subsetEndIndex: number, subsetDataSize: number)
+CatalogStore: get activeCatalogFiles
+CatalogStore: get catalogGLData
+CatalogStore: get visibleCatalogFiles: Map<FrameStore, number[]>
+CatalogStore: getAssociatedIdByWidgetId(catalogPlotWidgetId: string): {catalogPlotComponentId: string; catalogFileId: number}
+CatalogStore: getCatalogFileNames(fileIds: Array<number>)
+CatalogStore: getCatalogWidgetStore(fileId: number): CatalogWidgetStore | undefined
+CatalogStore: getFrameIdByCatalogId(catalogId: number): number
+CatalogStore: getFrameMinMaxPoints(frameId: number): {minX: number; maxX: number; minY: number; maxY: number}
+CatalogStore: getImageIdByCatalog(catalogFileId: number): number | undefined
+CatalogStore: imageAssociatedCatalogId: Map<number, Array<number>>
+CatalogStore: removeCatalog(fileId: number, catalogComponentId?: string)
+CatalogStore: resetActiveCatalogFile(imageFileId: number)
+CatalogStore: setCatalogPlots(componentId: string, fileId: number, widgetId: string)
+CatalogStore: static get Instance
+CatalogStore: updateCatalogProfiles(catalogFileId: number)
+CatalogStore: updateImageAssociatedCatalogId(activeFrameIndex: number, associatedCatalogFiles: number[])
+CatalogWidgetStore: angleMax: number
+CatalogWidgetStore: angleMin: number
+CatalogWidgetStore: canvasSizeUnit: CatalogSizeUnits
+CatalogWidgetStore: catalogColor: string
+CatalogWidgetStore: catalogDisplayMode: CatalogDisplayMode
+CatalogWidgetStore: catalogFileId: number
+CatalogWidgetStore: catalogPlotType: CatalogPlotType
+CatalogWidgetStore: catalogShape: CatalogOverlayShape
+CatalogWidgetStore: catalogSize: number
+CatalogWidgetStore: clearPlottedImageOverlayState()
+CatalogWidgetStore: colorArray(): Float32Array
+CatalogWidgetStore: colorColumnMax: {default: number | undefined; clipd: number | undefined}
+CatalogWidgetStore: colorColumnMin: {default: number | undefined; clipd: number | undefined}
+CatalogWidgetStore: colorMap: string
+CatalogWidgetStore: colorMapColumn: string
+CatalogWidgetStore: colorScalingType: FrameScaling
+CatalogWidgetStore: dataTableColumnWidths: Array<number>
+CatalogWidgetStore: dispose()
+CatalogWidgetStore: get colorMapData: Float32Array
+CatalogWidgetStore: get isAngularSize: boolean
+CatalogWidgetStore: get isColorMapDisabled: boolean
+CatalogWidgetStore: get isImagePixelSize: boolean
+CatalogWidgetStore: get isOrientationMapDisabled: boolean
+CatalogWidgetStore: get isSizeMajor: boolean
+CatalogWidgetStore: get isSizeMapDisabled: boolean
+CatalogWidgetStore: get isSizeMinorMapDisabled: boolean
+CatalogWidgetStore: get isSizeMinorTabEnabled: boolean
+CatalogWidgetStore: get maxOverlaySize: number
+CatalogWidgetStore: get maxPointSizebyType: number
+CatalogWidgetStore: get minOverlaySize: number
+CatalogWidgetStore: get minorPointSizebyType: {min: number; max: number}
+CatalogWidgetStore: get orientationMapData: Float32Array
+CatalogWidgetStore: get pixelSizeFactor: number
+CatalogWidgetStore: get pointSizebyType: {min: number; max: number}
+CatalogWidgetStore: get shapeSettings: {featherWidth: number | undefined; diameterBase: number; areaBase: number; thicknessBase: number | undefined} | undefined
+CatalogWidgetStore: get sizeMapData: Float32Array
+CatalogWidgetStore: get sizeMinorMapData: Float32Array
+CatalogWidgetStore: hasAttemptedAutoSelectImageOverlayAxes: boolean
+CatalogWidgetStore: hasPlottedImageOverlay: boolean
+CatalogWidgetStore: headerTableColumnWidths: Array<number>
+CatalogWidgetStore: highlightColor: string
+CatalogWidgetStore: init(widgetSettings): void
+CatalogWidgetStore: isCatalogTableAutoScrollEnabled: boolean
+CatalogWidgetStore: isInvertedColorMap: boolean
+CatalogWidgetStore: isShowingSelectedData: boolean
+CatalogWidgetStore: isSizeAreaMode: boolean
+CatalogWidgetStore: isSizeColumnMaxLocked: boolean
+CatalogWidgetStore: isSizeColumnMinLocked: boolean
+CatalogWidgetStore: isSizeMinorAreaMode: boolean
+CatalogWidgetStore: isSizeMinorColumnMaxLocked: boolean
+CatalogWidgetStore: isSizeMinorColumnMinLocked: boolean
+CatalogWidgetStore: orientationArray(): Float32Array
+CatalogWidgetStore: orientationMapColumn: string
+CatalogWidgetStore: orientationMax: {default: number | undefined; clipd: number | undefined}
+CatalogWidgetStore: orientationMin: {default: number | undefined; clipd: number | undefined}
+CatalogWidgetStore: orientationScalingType: FrameScaling
+CatalogWidgetStore: plottedImageOverlayMaxRows: number | undefined
+CatalogWidgetStore: plottedImageOverlaySystem: CatalogSystemType | undefined
+CatalogWidgetStore: plottedImageOverlayXAxis: string
+CatalogWidgetStore: plottedImageOverlayYAxis: string
+CatalogWidgetStore: resetColorColumnValue(type: "min" | "max")
+CatalogWidgetStore: resetMaps()
+CatalogWidgetStore: resetOrientationValue(type: "min" | "max")
+CatalogWidgetStore: resetSize()
+CatalogWidgetStore: resetSizeColumnValue(type: "min" | "max")
+CatalogWidgetStore: resetSizeMinorColumnValue(type: "min" | "max")
+CatalogWidgetStore: setAngleMax(max: number)
+CatalogWidgetStore: setAngleMin(min: number)
+CatalogWidgetStore: setAutoSelectImageOverlayAxesAttempted(hasAttemptedAutoSelectImageOverlayAxes: boolean)
+CatalogWidgetStore: setCanvasSizeUnit(unit: CatalogSizeUnits)
+CatalogWidgetStore: setCatalogColor(color: string)
+CatalogWidgetStore: setCatalogDisplayMode(value: CatalogDisplayMode)
+CatalogWidgetStore: setCatalogPlotType(type: CatalogPlotType)
+CatalogWidgetStore: setCatalogShape(shape: CatalogOverlayShape)
+CatalogWidgetStore: setCatalogSize(size: number)
+CatalogWidgetStore: setCatalogTableAutoScroll(isCatalogTableAutoScrollEnabled: boolean)
+CatalogWidgetStore: setColorColumnMax(val: number, type: "default" | "clipd")
+CatalogWidgetStore: setColorColumnMin(val: number, type: "default" | "clipd")
+CatalogWidgetStore: setColorMap(colorMap: string)
+CatalogWidgetStore: setColorMapColumn(column: string)
+CatalogWidgetStore: setColorMapDirection(isInvertedColorMap: boolean)
+CatalogWidgetStore: setColorScalingType(type: FrameScaling)
+CatalogWidgetStore: setDataTableColumnWidths(vals: Array<number>)
+CatalogWidgetStore: setHeaderTableColumnWidths(vals: Array<number>)
+CatalogWidgetStore: setHighlightColor(color: string)
+CatalogWidgetStore: setMinorSizeMax(val: number)
+CatalogWidgetStore: setMinorSizeMin(val: number)
+CatalogWidgetStore: setOrientationMapColumn(column: string)
+CatalogWidgetStore: setOrientationMax(val: number, type: "default" | "clipd")
+CatalogWidgetStore: setOrientationMin(val: number, type: "default" | "clipd")
+CatalogWidgetStore: setOrientationScalingType(type: FrameScaling)
+CatalogWidgetStore: setPlottedImageOverlayState(xColumnName: string, yColumnName: string, system: CatalogSystemType, maxRows?: number)
+CatalogWidgetStore: setSettingsTabId(tabId: CatalogSettingsTabs)
+CatalogWidgetStore: setShowSelectedData(isShowingSelectedData: boolean)
+CatalogWidgetStore: setSizeArea(isSizeAreaMode: boolean)
+CatalogWidgetStore: setSizeAxisTab(tab: CatalogSettingsTabs.SIZE_MINOR | CatalogSettingsTabs.SIZE_MAJOR)
+CatalogWidgetStore: setSizeColumnMax(val: number, type: "default" | "clipd")
+CatalogWidgetStore: setSizeColumnMin(val: number, type: "default" | "clipd")
+CatalogWidgetStore: setSizeMap(column: string)
+CatalogWidgetStore: setSizeMax(val: number)
+CatalogWidgetStore: setSizeMin(val: number)
+CatalogWidgetStore: setSizeMinorArea(isSizeMinorAreaMode: boolean)
+CatalogWidgetStore: setSizeMinorColumnMax(val: number, type: "default" | "clipd")
+CatalogWidgetStore: setSizeMinorColumnMin(val: number, type: "default" | "clipd")
+CatalogWidgetStore: setSizeMinorMap(column: string)
+CatalogWidgetStore: setSizeMinorScalingType(type: FrameScaling)
+CatalogWidgetStore: setSizeScalingType(type: FrameScaling)
+CatalogWidgetStore: setTableSeparatorPosition(position: string)
+CatalogWidgetStore: setThickness(val: number)
+CatalogWidgetStore: setWorldSizeUnit(unit: AngularSizeUnit)
+CatalogWidgetStore: settingsTabId: CatalogSettingsTabs
+CatalogWidgetStore: setxAxis(xColumnName: string)
+CatalogWidgetStore: setyAxis(yColumnName: string)
+CatalogWidgetStore: showedCatalogSize: number
+CatalogWidgetStore: sizeArray(): Float32Array
+CatalogWidgetStore: sizeAxisTabId: CatalogSettingsTabs.SIZE_MINOR | CatalogSettingsTabs.SIZE_MAJOR
+CatalogWidgetStore: sizeColumnMax: {default: number | undefined; clipd: number | undefined}
+CatalogWidgetStore: sizeColumnMin: {default: number | undefined; clipd: number | undefined}
+CatalogWidgetStore: sizeMapColumn: string
+CatalogWidgetStore: sizeMax: {area: number; diameter: number}
+CatalogWidgetStore: sizeMin: {area: number; diameter: number}
+CatalogWidgetStore: sizeMinorArray(): Float32Array
+CatalogWidgetStore: sizeMinorColumnMax: {default: number | undefined; clipd: number | undefined}
+CatalogWidgetStore: sizeMinorColumnMin: {default: number | undefined; clipd: number | undefined}
+CatalogWidgetStore: sizeMinorMapColumn: string
+CatalogWidgetStore: sizeMinorMax: {area: number; diameter: number}
+CatalogWidgetStore: sizeMinorMin: {area: number; diameter: number}
+CatalogWidgetStore: sizeMinorScalingType: FrameScaling
+CatalogWidgetStore: sizeScalingType: FrameScaling
+CatalogWidgetStore: static MAX_ANGLE = 720
+CatalogWidgetStore: static MAX_AREA_SIZE = 4000
+CatalogWidgetStore: static MAX_OVERLAY_SIZE = 50
+CatalogWidgetStore: static MAX_TABLE_SEPARATOR_POSITION = 100
+CatalogWidgetStore: static MAX_THICKNESS = 10
+CatalogWidgetStore: static MIN_ANGLE = 0
+CatalogWidgetStore: static MIN_OVERLAY_SIZE = 1
+CatalogWidgetStore: static MIN_TABLE_SEPARATOR_POSITION = 0
+CatalogWidgetStore: static MIN_THICKNESS = 1.0
+CatalogWidgetStore: static SIZE_MAP_MIN = 0
+CatalogWidgetStore: tableSeparatorPosition: string
+CatalogWidgetStore: thickness: number
+CatalogWidgetStore: toConfig()
+CatalogWidgetStore: toggleSizeColumnMaxLock()
+CatalogWidgetStore: toggleSizeColumnMinLock()
+CatalogWidgetStore: toggleSizeMinorColumnMaxLock()
+CatalogWidgetStore: toggleSizeMinorColumnMinLock()
+CatalogWidgetStore: worldSizeUnit: AngularSizeUnit
+CatalogWidgetStore: xAxis: string
+CatalogWidgetStore: yAxis: string
+ChannelMapInnerOverlayStore: get gapX
+ChannelMapInnerOverlayStore: get gapY
+ChannelMapInnerOverlayStore: get padding: Padding
+ChannelMapInnerOverlayStore: get renderHeight
+ChannelMapInnerOverlayStore: get renderWidth
+ChannelMapInnerOverlayStore: get viewHeight
+ChannelMapInnerOverlayStore: get viewWidth
+ChannelMapInnerOverlayStore: setMaxGap(maxGap: number)
+ChannelMapInnerOverlayStore: styleString(frame?: FrameStore)
+ChannelMapOuterOverlayStore: styleString(frame?: FrameStore)
+ChannelMapStore: color: string
+ChannelMapStore: font: number
+ChannelMapStore: fontSize: number
+ChannelMapStore: get channelArray: number[]
+ChannelMapStore: get displayedFrame: FrameStore | null
+ChannelMapStore: get displayedImage: ImageViewItem | null
+ChannelMapStore: get endChannel: number
+ChannelMapStore: get numChannels: number
+ChannelMapStore: get totalChannelNum: number
+ChannelMapStore: handlePolarizationChanged(frame: FrameStore)
+ChannelMapStore: hasCustomColor: boolean
+ChannelMapStore: isChannelMapEnabled: boolean
+ChannelMapStore: numColumns: number
+ChannelMapStore: numRows: number
+ChannelMapStore: pixelHighlightValue: number
+ChannelMapStore: setChannelMapEnabled(isEnabled: boolean)
+ChannelMapStore: setColor(color: string)
+ChannelMapStore: setCustomColor(hasCustomColor: boolean)
+ChannelMapStore: setFont(font: number)
+ChannelMapStore: setFontSize(fontSize: number)
+ChannelMapStore: setNextChannel()
+ChannelMapStore: setNextPage()
+ChannelMapStore: setNumColumns(numColumns: number)
+ChannelMapStore: setNumRows(numRows: number)
+ChannelMapStore: setPixelHighlightValue(val: number)
+ChannelMapStore: setPrevChannel()
+ChannelMapStore: setPrevPage()
+ChannelMapStore: setShowChannelString(shouldShow: boolean)
+ChannelMapStore: setShowFrequencyString(shouldShow: boolean)
+ChannelMapStore: setShowFrequencyStringUnit(shouldShow: boolean)
+ChannelMapStore: setShowVelocityString(shouldShow: boolean)
+ChannelMapStore: setShowVelocityStringUnit(shouldShow: boolean)
+ChannelMapStore: setStartChannel(startChannel: number)
+ChannelMapStore: shouldShowChannelString: boolean
+ChannelMapStore: shouldShowFrequencyString: boolean
+ChannelMapStore: shouldShowFrequencyStringUnit: boolean
+ChannelMapStore: shouldShowVelocityString: boolean
+ChannelMapStore: shouldShowVelocityStringUnit: boolean
+ChannelMapStore: startChannel: number
+ChannelMapStore: static DEFAULT_LABEL_COLOR = "auto-light_gray"
+ChannelMapStore: static get Instance
+ColorBlendingStore: addSelectedFrame(frame: FrameStore)
+ColorBlendingStore: alpha: number[]
+ColorBlendingStore: applyColormapSet(set: ColormapSet)
+ColorBlendingStore: deleteSelectedFrame(index: number)
+ColorBlendingStore: filename: string
+ColorBlendingStore: get baseFrame: FrameStore | null
+ColorBlendingStore: get frames: FrameStore[]
+ColorBlendingStore: id: number
+ColorBlendingStore: isContourVisible: boolean
+ColorBlendingStore: isRasterVisible: boolean
+ColorBlendingStore: isVectorOverlayVisible: boolean
+ColorBlendingStore: selectedFrames: FrameStore[]
+ColorBlendingStore: setAlpha(index: number, alpha: number)
+ColorBlendingStore: setSelectedFrame(index: number, frame: FrameStore)
+ColorBlendingStore: setTitleCustomText(text: string)
+ColorBlendingStore: static COLORMAP_SETS: ReadonlyMap<ColormapSet, ColormapSetConfig>
+ColorBlendingStore: static DEFAULT_LAYER_LIMIT = 10
+ColorBlendingStore: titleCustomText: string
+ColorBlendingStore: toggleContourVisible()
+ColorBlendingStore: toggleRasterVisible()
+ColorBlendingStore: toggleVectorOverlayVisible()
+ColorbarStore: get height
+ColorbarStore: get positions: number[]
+ColorbarStore: get roundedNumbers: {numbers: number[]; precision: number} | null
+ColorbarStore: get texts: string[]
+ColorbarStore: get tickNum
+ColorbarStore: get yOffset: number
+ColorbarStore: static PRECISION_MAX = 15
+CompassAnnotationStore: eastLabel: string
+CompassAnnotationStore: eastTextOffset: Point2D
+CompassAnnotationStore: font: Font
+CompassAnnotationStore: fontSize: number
+CompassAnnotationStore: fontStyle: FontStyle
+CompassAnnotationStore: getAnnotationStyles()
+CompassAnnotationStore: getAnnotationStylesForExport()
+CompassAnnotationStore: getCompassApproximation(wcsInfo: AST.FrameSet, isSpatiallyMatched?: boolean, spatialTransform?: AST.Mapping): {northApproximatePoints: number[]; eastApproximatePoints: number[]}
+CompassAnnotationStore: hasEastArrowhead: boolean
+CompassAnnotationStore: hasNorthArrowhead: boolean
+CompassAnnotationStore: initializeStyles(annotationStyles: { textLabel0: string; textLabel1: string; fontSize: number; fontStyle: FontStyle; font: Font; pointerWidth: number; pointerLength: number; length: number; northTextOffset: Point2D; eastTextOffset: Point2D; isNorthArrow: boolean; isEastArrow: boolean; })
+CompassAnnotationStore: length: number
+CompassAnnotationStore: northLabel: string
+CompassAnnotationStore: northTextOffset: Point2D
+CompassAnnotationStore: pointerLength: number
+CompassAnnotationStore: pointerWidth: number
+CompassAnnotationStore: setEastArrowhead(hasEastArrowhead: boolean)
+CompassAnnotationStore: setEastTextOffset(offset: number, isX: boolean, shouldSkipTimestampUpdate: boolean = false)
+CompassAnnotationStore: setFont(font: Font)
+CompassAnnotationStore: setFontSize(fontSize: number)
+CompassAnnotationStore: setFontStyle(fontStyle: string)
+CompassAnnotationStore: setLabel(label: string, isNorth: boolean)
+CompassAnnotationStore: setLength(length: number, shouldSkipUpdate: boolean = false)
+CompassAnnotationStore: setNorthArrowhead(hasNorthArrowhead: boolean)
+CompassAnnotationStore: setNorthTextOffset(offset: number, isX: boolean, shouldSkipTimestampUpdate: boolean = false)
+CompassAnnotationStore: setPointerLength(length: number)
+CompassAnnotationStore: setPointerWidth(width: number)
+ContourConfigStore: color: RGBColor
+ContourConfigStore: colormap: string
+ContourConfigStore: colormapBias: number
+ContourConfigStore: colormapContrast: number
+ContourConfigStore: dashMode: ContourDashMode
+ContourConfigStore: isColormapEnabled: boolean
+ContourConfigStore: isEnabled: boolean
+ContourConfigStore: isVisible: boolean
+ContourConfigStore: levels: number[]
+ContourConfigStore: setColor(color: tinycolor.ColorInput)
+ContourConfigStore: setColormap(colormap: string)
+ContourConfigStore: setColormapBias(val: number)
+ContourConfigStore: setColormapContrast(val: number)
+ContourConfigStore: setColormapEnabled(isColormapEnabled: boolean)
+ContourConfigStore: setContourConfiguration(levels: number[], smoothingMode: CARTA.SmoothingMode, smoothingFactor: number)
+ContourConfigStore: setDashMode(mode: ContourDashMode)
+ContourConfigStore: setEnabled(isEnabled: boolean)
+ContourConfigStore: setThickness(val: number)
+ContourConfigStore: setVisible(isVisible: boolean)
+ContourConfigStore: smoothingFactor: number
+ContourConfigStore: smoothingMode: CARTA.SmoothingMode
+ContourConfigStore: thickness: number
+ContourConfigStore: toggleVisibility()
+ContourConfigStore: updateFromWorkspace(config: WorkspaceContourConfig)
+ContourStore: addContourData(indexOffsets: Int32Array, sourceVertices: Float32Array, progress: number)
+ContourStore: bindBuffer(index: number)
+ContourStore: chunkCount: number
+ContourStore: clearData()
+ContourStore: get hasValidData
+ContourStore: get isComplete
+ContourStore: numGeneratedVertices: number[]
+ContourStore: progress: number
+ContourStore: setContourData(indexOffsets: Int32Array, vertexData: Float32Array, progress: number)
+ContourStore: setProgress(progress: number)
+ContourStore: vertexCount: number
+DialogStore: dialogVisible: Map<string, boolean>
+DialogStore: externalPageDialogTitle: string
+DialogStore: externalPageDialogUrl: string
+DialogStore: hideDialog(id: string)
+DialogStore: selectedFileInfoDialogTab: TabId
+DialogStore: setSelectedFileInfoDialogTab(newId: TabId)
+DialogStore: showDialog(id: string, options?: ShowDialogOptions)
+DialogStore: static get Instance
+DialogStore: workspaceDialogMode: WorkspaceDialogMode
+DialogStore: zIndexManager = AppStore.Instance.zIndexManager
+DynamicLayoutStore: async saveLayoutMapping(layoutName: string, layoutMappingCtype: string)
+DynamicLayoutStore: deleteLayoutMapping(layoutMappingCtype: string)
+DynamicLayoutStore: deleteLayoutMappingByLayoutName(layoutName: string)
+DynamicLayoutStore: dynamicLayoutName: string | null
+DynamicLayoutStore: get isMappingExisted: boolean
+DynamicLayoutStore: matchLayoutMapping(selectedFilesCtypes: {ctype: string[]; rank: number[]})
+DynamicLayoutStore: modifyLayoutMapping(layoutName: string, newLayoutName: string)
+DynamicLayoutStore: static TOASTER_TIMEOUT = 1500
+DynamicLayoutStore: static get Instance
+FileBrowserStore: HDUfileInfoExtended: {[k: string]: CARTA.IFileInfoExtended} | null
+FileBrowserStore: addExportRegionIndex(regionIndex: number)
+FileBrowserStore: async getCatalogFileInfo(directory: string | null | undefined, filename: string | null | undefined)
+FileBrowserStore: async getFileInfo(directory: string | null | undefined, file: string | null | undefined, hdu: string | undefined)
+FileBrowserStore: async getFileList(directory: string | null = "")
+FileBrowserStore: async getRegionFileInfo(directory: string | null | undefined, file: string | null | undefined)
+FileBrowserStore: async getStokesFile(directory: string, file: string, hdu: string): Promise<CARTA.IStokesFile | undefined>
+FileBrowserStore: async selectedFilesCtypeInfo()
+FileBrowserStore: async setSelectedFiles(selection: ISelectedFile[])
+FileBrowserStore: browserMode: BrowserMode
+FileBrowserStore: cancelRequestingFileList()
+FileBrowserStore: catalogFileInfo: CARTA.ICatalogFileInfo | null
+FileBrowserStore: catalogFileList: BrowserFileList | null
+FileBrowserStore: catalogHeaders: Array<CARTA.ICatalogHeader>
+FileBrowserStore: clearExportRegionIndexes(mode: SelectionMode)
+FileBrowserStore: deleteExportRegionIndex(regionIndex: number)
+FileBrowserStore: exportCoordinateType: CARTA.CoordinateType
+FileBrowserStore: exportFileType: RegionFileType
+FileBrowserStore: exportFilename: string | null | undefined
+FileBrowserStore: exportRegionIndexes: number[]
+FileBrowserStore: fileList: CARTA.IFileListResponse | null
+FileBrowserStore: get HDUList: OptionProps[] | null
+FileBrowserStore: get annotationOptionNum: number
+FileBrowserStore: get catalogHeaderDataset: {columnHeaders: Array<CARTA.CatalogHeader>; columnsData: Map<number, ProcessedColumnData>}
+FileBrowserStore: get exportAnnotationNum: number
+FileBrowserStore: get exportRegionNum: number
+FileBrowserStore: get exportRegionOptions: LineOption[]
+FileBrowserStore: get fileInfo
+FileBrowserStore: get fileInfoExtended: CARTA.IFileInfoExtended | null
+FileBrowserStore: get getBrowserMode: FileInfoType
+FileBrowserStore: get getfileListByMode: BrowserFileList | null
+FileBrowserStore: get hasAnnotation: boolean
+FileBrowserStore: get hasRegion: boolean
+FileBrowserStore: get headers
+FileBrowserStore: get isComplexImage
+FileBrowserStore: get regionOptionNum: number
+FileBrowserStore: get saveRestFreqInHz: number | undefined
+FileBrowserStore: get saveStokesRange: number[]
+FileBrowserStore: hasReceivedImportRegionAck = false
+FileBrowserStore: hideFileBrowser()
+FileBrowserStore: initialSaveSpectralRange()
+FileBrowserStore: isAppendingFrame: boolean
+FileBrowserStore: isExtendedLoading: boolean
+FileBrowserStore: isFileInfoResp: boolean
+FileBrowserStore: isImportingRegions: boolean
+FileBrowserStore: isLoadingDialogOpen: boolean
+FileBrowserStore: isLoadingInfo: boolean
+FileBrowserStore: isLoadingList: boolean
+FileBrowserStore: loadingCheckedCount: number
+FileBrowserStore: loadingProgress: number
+FileBrowserStore: loadingTotalCount: number
+FileBrowserStore: regionFileInfo: string[] | null
+FileBrowserStore: resetExportRegionIndexes(mode: SelectionMode)
+FileBrowserStore: resetLoadingStates()
+FileBrowserStore: resetSaveRestFreq()
+FileBrowserStore: responseErrorMessage: string
+FileBrowserStore: restoreStartingDirectory()
+FileBrowserStore: saveFileType: CARTA.FileType
+FileBrowserStore: saveFilename: string | null | undefined
+FileBrowserStore: saveRegionId: number
+FileBrowserStore: saveRestFreq: Freq
+FileBrowserStore: saveSpectralEnd: number
+FileBrowserStore: saveSpectralStart: number
+FileBrowserStore: saveSpectralStride: number
+FileBrowserStore: saveStartingDirectory(directory?: string)
+FileBrowserStore: saveStokesOption: number
+FileBrowserStore: selectFile(file: ISelectedFile)
+FileBrowserStore: selectFolder(folder: string, isAbsolutePath: boolean = false)
+FileBrowserStore: selectHDU(hdu: string)
+FileBrowserStore: selectParent()
+FileBrowserStore: selectedCatalogFile: CARTA.ICatalogFileInfo
+FileBrowserStore: selectedFile: CARTA.IFileInfo | CARTA.ICatalogFileInfo | null | undefined
+FileBrowserStore: selectedFiles: ISelectedFile[]
+FileBrowserStore: selectedFilesCtypes: {ctype: string[]; rank: number[]}
+FileBrowserStore: selectedHDU: string | null
+FileBrowserStore: selectedTab: TabId
+FileBrowserStore: setCatalogFileList(fileListResponse: CARTA.ICatalogListResponse)
+FileBrowserStore: setExportCoordinateType(coordType: CARTA.CoordinateType)
+FileBrowserStore: setExportFileType(fileType: RegionFileType)
+FileBrowserStore: setExportFilename(filename: string | null | undefined)
+FileBrowserStore: setFileList(fileListResponse: CARTA.IFileListResponse)
+FileBrowserStore: setHasReceivedImportRegionAck(hasReceivedImportRegionAck: boolean)
+FileBrowserStore: setImportingRegions(isImportingRegions: boolean)
+FileBrowserStore: setSaveFileType(fileType: CARTA.FileType)
+FileBrowserStore: setSaveFilename(filename: string)
+FileBrowserStore: setSaveRegionId(regionId: number)
+FileBrowserStore: setSaveRestFreq(freq: Freq)
+FileBrowserStore: setSaveRestFreqUnit(unit: FrequencyUnit)
+FileBrowserStore: setSaveRestFreqVal(val: number)
+FileBrowserStore: setSaveSpectralEnd(end: number)
+FileBrowserStore: setSaveSpectralStart(start: number)
+FileBrowserStore: setSelectedTab(newId: TabId)
+FileBrowserStore: setSortingConfig(columnName: string, direction: number)
+FileBrowserStore: setStartingDirectory(directory?: string)
+FileBrowserStore: shouldDropDegenerateAxes: boolean
+FileBrowserStore: showExportRegions(regionId?: number)
+FileBrowserStore: showExportSelectedRegions()
+FileBrowserStore: showFileBrowser(mode: BrowserMode, shouldAppend = false)
+FileBrowserStore: showLoadingDialog()
+FileBrowserStore: startingDirectory: string | null | undefined
+FileBrowserStore: static get Instance
+FileBrowserStore: updateExportRegionIndexes(exportRegionIndexes: number[])
+FileBrowserStore: updateLoadingState(progress: number, checkedCount: number, totalCount: number)
+FrameStore: addFittingModelImage(frame: FrameStore)
+FrameStore: addFittingResidualImage(frame: FrameStore)
+FrameStore: addMomentImage(frame: FrameStore)
+FrameStore: addPvImage(frame: FrameStore)
+FrameStore: addSecondaryRasterScalingImage(frame: FrameStore)
+FrameStore: addSecondarySpatialImage(frame: FrameStore)
+FrameStore: addSecondarySpectralImage(frame: FrameStore)
+FrameStore: animationChannelRange: NumberRange
+FrameStore: applyContours()
+FrameStore: applyVectorOverlay()
+FrameStore: async updatePreviewData(previewData: CARTA.PvPreviewData)
+FrameStore: center: Point2D
+FrameStore: channel: number
+FrameStore: channelMapInnerOverlayStore: ChannelMapInnerOverlayStore
+FrameStore: channelMapOuterOverlayStore: ChannelMapOuterOverlayStore
+FrameStore: channelSecondaryValues: Array<number>
+FrameStore: channelValues: Array<number>
+FrameStore: clearContours(shouldUpdateBackend: boolean = true)
+FrameStore: clearRasterScalingReference()
+FrameStore: clearSpatialReference()
+FrameStore: clearSpectralReference()
+FrameStore: clearVectorOverlay(shouldUpdateBackend: boolean = true)
+FrameStore: colorbarLabelCustomText: string
+FrameStore: colorbarStore: ColorbarStore
+FrameStore: contourConfig: ContourConfigStore
+FrameStore: contourStores: Map<number, ContourStore>
+FrameStore: convertFreqMHzToSettingWCS(value: number): number | undefined
+FrameStore: convertToNativeWCS(value: number): number | undefined
+FrameStore: currentCompressionQuality: number
+FrameStore: currentFrameView: FrameView | null
+FrameStore: cursorInfo: CursorInfo
+FrameStore: cursorValue: {position: Point2D; channel: number; value: number}
+FrameStore: defaultWcsEpoch: string
+FrameStore: defaultWcsEquinox: string
+FrameStore: defaultWcsSystem: SystemType
+FrameStore: dispose()
+FrameStore: endMoving()
+FrameStore: findChannelIndexByValue(x: number | null | undefined): number | undefined
+FrameStore: fitZoom(): number
+FrameStore: fittingLog: string
+FrameStore: fittingModelImage: FrameStore | null
+FrameStore: fittingResidualImage: FrameStore | null
+FrameStore: fittingResult: string
+FrameStore: fittingResultRegionParams: {points: Point2D[]; rotation: number}[]
+FrameStore: frameInfo: FrameInfo
+FrameStore: genRegionWcsProperties(regionType: CARTA.RegionType, controlPoints: Point2D[], rotation: number, regionId: number = -1): string
+FrameStore: generatedPVRegionId: number
+FrameStore: get aspectRatio: number
+FrameStore: get beamAllChannels: CARTA.IBeam[]
+FrameStore: get beamProperties: {x: number; y: number; majorAxis: number; minorAxis: number; angle: number; overlayBeamSettings: OverlayBeamStore} | null
+FrameStore: get centerMovement: Point2D
+FrameStore: get centerWCS: WCSPoint2D | null
+FrameStore: get channelInfo: ChannelInfo | undefined
+FrameStore: get channelType: string
+FrameStore: get channelValueBounds: CARTA.FloatBounds | null
+FrameStore: get contourProgress: number
+FrameStore: get coordinateOptions: {value: string; label: string}[]
+FrameStore: get coordinateOptionsZ: {value: string; label: string}[]
+FrameStore: get depthAxisInfo: string
+FrameStore: get depthNumber: number
+FrameStore: get dimension: string
+FrameStore: get dirX: number
+FrameStore: get dirXLabel: string
+FrameStore: get dirXNumber: number
+FrameStore: get dirY: number
+FrameStore: get dirYLabel: string
+FrameStore: get dirYNumber: number
+FrameStore: get dynamicLayout: {ctype: string; layoutName: string}
+FrameStore: get filename: string
+FrameStore: get fovSize: Point2D
+FrameStore: get fovSizeWCS: WCSPoint2D
+FrameStore: get hasLinearStokes: boolean
+FrameStore: get hasSharedRegions: boolean
+FrameStore: get hasSquarePixels: boolean
+FrameStore: get hasStokes: boolean
+FrameStore: get hasVisibleBeam: boolean
+FrameStore: get headerRestFreq: number
+FrameStore: get headerUnit
+FrameStore: get id: number
+FrameStore: get intensityConfig: IntensityConfig
+FrameStore: get isCoordChannel: boolean
+FrameStore: get isCoordChannelSecondary: boolean
+FrameStore: get isCoordVelocity: boolean
+FrameStore: get isCursorValueCurrent: boolean
+FrameStore: get isNormalImage: boolean
+FrameStore: get isPVImage: boolean
+FrameStore: get isPreview: boolean
+FrameStore: get isRenderable
+FrameStore: get isRestFreqEditable: boolean
+FrameStore: get isSecondarySpectralPropsEqual: boolean
+FrameStore: get isSpectralChannel: boolean
+FrameStore: get isSpectralCoordinateConvertible: boolean
+FrameStore: get isSpectralPropsEqual: boolean
+FrameStore: get isSpectralSystemConvertible: boolean
+FrameStore: get isSwappedZ: boolean
+FrameStore: get isUVImage: boolean
+FrameStore: get isXY: boolean
+FrameStore: get isYX: boolean
+FrameStore: get maxMip: number
+FrameStore: get nativeSpectralCoordinate: string | undefined
+FrameStore: get numChannels: number
+FrameStore: get offsetCenterWCS: WCSPoint2D
+FrameStore: get polarizationInfo: string[]
+FrameStore: get polarizations: Polarizations[]
+FrameStore: get previewCursorValue: {position: Point2D; channel: number; value: number} | null
+FrameStore: get regionSet: RegionSetStore
+FrameStore: get renderConfigSiblings: FrameStore[]
+FrameStore: get renderHeight
+FrameStore: get renderWidth
+FrameStore: get renderedAxesNumbers: [number, number]
+FrameStore: get requiredFrameView: FrameView
+FrameStore: get requiredPolarization: number
+FrameStore: get requiredPolarizationIndex: number
+FrameStore: get requiredPolarizationInfo: string
+FrameStore: get requiredTiles: [TileCoordinate[], Point2D]
+FrameStore: get requiredUnit
+FrameStore: get spatialSiblings: FrameStore[]
+FrameStore: get spatialTransform
+FrameStore: get spectral: number
+FrameStore: get spectralAxis: {valid: boolean; type: SpectralTypeSet; specsys: string; value: number} | undefined
+FrameStore: get spectralCoordinate: string
+FrameStore: get spectralCoordinateSecondary: string
+FrameStore: get spectralInfo: SpectralInfo
+FrameStore: get spectralLabel: string | undefined
+FrameStore: get spectralNumber: number
+FrameStore: get spectralSiblings: FrameStore[]
+FrameStore: get spectralUnitStr: string
+FrameStore: get stokesInfo: string[]
+FrameStore: get stokesNumber: number
+FrameStore: get stokesOptions: {value: number; label: string}[]
+FrameStore: get transformedWcsInfo
+FrameStore: get unitFrameView: FrameView
+FrameStore: get uvAxis: number | undefined
+FrameStore: getCatalogControlMap(frame: FrameStore)
+FrameStore: getControlMap(frame: FrameStore)
+FrameStore: getCursorInfo(cursorPosImageSpace: Point2D)
+FrameStore: getFreqWithChannel(channel: number)
+FrameStore: getImagePosFromWCS(wcsList: WCSPoint2D[]): Point2D[]
+FrameStore: getImageXValueFromArcsec(arcsecValue: number): number
+FrameStore: getImageYValueFromArcsec(arcsecValue: number): number
+FrameStore: getRegion(regionId: number): RegionStore | undefined
+FrameStore: getRegionProperties(regionId: number): string[]
+FrameStore: getRegionWcsProperties(region: RegionStore): string
+FrameStore: getWCSFromImagePos(posList: Point2D[]): WCSPoint2D[]
+FrameStore: getWcsSizeInArcsec(size: Point2D): Point2D
+FrameStore: incrementChannels(deltaChannel: number, deltaStokes: number, shouldWrap: boolean = true)
+FrameStore: intensityUnit: string | undefined
+FrameStore: isCursorMoving: boolean
+FrameStore: isMoving: boolean
+FrameStore: isOffsetCoord: boolean
+FrameStore: isRequestPVCancelling: boolean
+FrameStore: isRequestingMoments: boolean
+FrameStore: isRequestingPV: boolean
+FrameStore: isValidWcs: boolean
+FrameStore: isZooming: boolean
+FrameStore: momentImages: FrameStore[]
+FrameStore: offsetCenter: Point2D
+FrameStore: overlayBeamSettings: OverlayBeamStore
+FrameStore: overlayStore: OverlayStore
+FrameStore: pixelUnitSizeArcsec: Point2D | null
+FrameStore: pointShapeCache: CARTA.PointAnnotationShape
+FrameStore: previewPVRasterData: Float32Array
+FrameStore: pvImages: FrameStore[]
+FrameStore: rasterScalingReference: FrameStore | null
+FrameStore: removeCatalogControlMap(frame: FrameStore)
+FrameStore: removeControlMap(frame: FrameStore)
+FrameStore: removeMomentImage()
+FrameStore: removePvImage()
+FrameStore: removeSecondaryRasterScalingImage(frame: FrameStore)
+FrameStore: removeSecondarySpatialImage(frame: FrameStore)
+FrameStore: removeSecondarySpectralImage(frame: FrameStore)
+FrameStore: renderConfig: RenderConfigStore
+FrameStore: requestingMomentsProgress: number
+FrameStore: requestingPVProgress: number
+FrameStore: requiredChannel: number
+FrameStore: requiredFrameViewForRegionRender: FrameView
+FrameStore: requiredStokes: number
+FrameStore: resetFitting()
+FrameStore: resetMomentRequestState()
+FrameStore: resetPvRequestState()
+FrameStore: restFreqStore: RestFreqStore
+FrameStore: secondaryRasterScalingImages: FrameStore[]
+FrameStore: secondarySpatialImages: FrameStore[]
+FrameStore: secondarySpectralImages: FrameStore[]
+FrameStore: setAnimationRange(range: NumberRange)
+FrameStore: setCenter(x: number, y: number, shouldEnableSpatialTransform: boolean = true): boolean
+FrameStore: setCenterWcs(wcsX: string | null, wcsY: string | null): boolean
+FrameStore: setChannel(channel: number, isRecursive: boolean = true)
+FrameStore: setChannels(channel: number, stokes: number, isRecursive: boolean)
+FrameStore: setColorbarLabelCustomText(text: string)
+FrameStore: setCursorPosition(posImageSpace: Point2D)
+FrameStore: setCursorValue(position: Point2D, channel: number, value: number)
+FrameStore: setFittingLog(log: string)
+FrameStore: setFittingResult(results: string)
+FrameStore: setFittingResultRegionParams(params: {points: Point2D[]; rotation: number}[])
+FrameStore: setFrameInfo(frameInfo: FrameInfo)
+FrameStore: setGeneratedPVRegionId(regionId: number)
+FrameStore: setIntensityUnit(intensityUnitStr: string)
+FrameStore: setIsRequestPVCancelling(isRequestPVCancelling: boolean)
+FrameStore: setIsRequestingMoments(isRequestingMoments: boolean)
+FrameStore: setIsRequestingPV(isRequestingPV: boolean)
+FrameStore: setOffsetCenter(x: number, y: number, shouldEnableSpatialTransform: boolean = true): boolean
+FrameStore: setOffsetCenterWcs(wcsX: string | null, wcsY: string | null): boolean
+FrameStore: setPreviewPVRasterData(previewPVRasterData: Float32Array, shouldSkipUpdatePreviewData: boolean = false)
+FrameStore: setRasterScalingReference(frame: FrameStore)
+FrameStore: setSkyRefIs(value: SkyRefIs)
+FrameStore: setSpatialReference(frame: FrameStore)
+FrameStore: setSpectralCoordinate(coordStr: string, shouldAlignSpectralSiblings: boolean = true): boolean
+FrameStore: setSpectralCoordinateSecondary(coordStr: string, shouldAlignSpectralSiblings: boolean = true): boolean
+FrameStore: setSpectralCoordinateToRadioVelocity()
+FrameStore: setSpectralReference(frame: FrameStore)
+FrameStore: setSpectralSystem(spectralSystem: SpectralSystem, shouldAlignSpectralSiblings: boolean = true): boolean
+FrameStore: setStokes(polarization: Polarizations, isRecursive: boolean = false)
+FrameStore: setStokesByIndex(polarizationIndex: number, isRecursive: boolean = false)
+FrameStore: setStokesFiles(stokesFiles: CARTA.StokesFile[])
+FrameStore: setTitleCustomText(text: string)
+FrameStore: setZoom(zoom: number, isAbsolute: boolean = false)
+FrameStore: skyRefIs: SkyRefIs
+FrameStore: spatialReference: FrameStore | null
+FrameStore: spatialTransformAST: AST.Mapping | null
+FrameStore: spectralCoordsSupported: Map<string | undefined, {type: SpectralType | null; unit: SpectralUnit | null}> | null
+FrameStore: spectralReference: FrameStore | null
+FrameStore: spectralSystem: SpectralSystem | null
+FrameStore: spectralSystemsSupported: Array<SpectralSystem> | null
+FrameStore: spectralType: SpectralType | null
+FrameStore: spectralTypeSecondary: SpectralType | null
+FrameStore: spectralUnit: SpectralUnit | null
+FrameStore: spectralUnitSecondary: SpectralUnit | null
+FrameStore: startMoving()
+FrameStore: stokes: number
+FrameStore: stokesFiles: CARTA.StokesFile[]
+FrameStore: titleCustomText: string
+FrameStore: toggleOffsetCoord()
+FrameStore: updateCursorRegion(pos: Point2D)
+FrameStore: updateFromContourData(contourImageData: CARTA.ContourImageData)
+FrameStore: updateFromVectorOverlayData(vectorOverlayData: CARTA.IVectorOverlayTileData)
+FrameStore: updateOffsetCenter()
+FrameStore: updatePreviewDataGenerator: Generator
+FrameStore: updateRequestingMomentsProgress(progress: number)
+FrameStore: updateRequestingPvProgress(progress: number)
+FrameStore: updateWcsSystem(formatStringX: string | undefined, formatStyingY: string | undefined, explicitSystem: SystemType | undefined)
+FrameStore: vectorOverlayConfig: VectorOverlayConfigStore
+FrameStore: vectorOverlayStore: VectorOverlayStore
+FrameStore: wcsInfo3D: AST.FrameSet
+FrameStore: wcsInfo: AST.FrameSet
+FrameStore: wcsInfoForTransformation: AST.FrameSet
+FrameStore: wcsInfoOffset: AST.FrameSet
+FrameStore: zoomLevel: number
+FrameStore: zoomToPoint(x: number, y: number, zoom: number, isAbsolute: boolean = false)
+FrameStore: zoomToSizeX(x: number): boolean
+FrameStore: zoomToSizeXWcs(wcsX: string): boolean
+FrameStore: zoomToSizeY(y: number): boolean
+FrameStore: zoomToSizeYWcs(wcsY: string): boolean
+HelpStore: hideHelpDrawer()
+HelpStore: isHelpVisible: boolean
+HelpStore: position: Position
+HelpStore: showHelpDrawer(helpType: HelpType, centerX: number, containerWidth?: number)
+HelpStore: static get Instance
+HelpStore: type: HelpType
+HipsQueryStore: async queryByCenter()
+HipsQueryStore: async queryByObject()
+HipsQueryStore: center: Point2D
+HipsQueryStore: clear()
+HipsQueryStore: coordsys = HipsCoord.Icrs
+HipsQueryStore: fov = NaN
+HipsQueryStore: get isDimensionValid: boolean
+HipsQueryStore: get isFovValid: boolean
+HipsQueryStore: get isRotAngleValid: boolean
+HipsQueryStore: get isValid: boolean
+HipsQueryStore: get pixelSize: number
+HipsQueryStore: hipsConstraint = { MinDimension: 5, MaxDimension: 5e7, MinFov: 0, MaxFov: 360, MinRotAngle: 0, Ma
+HipsQueryStore: hipsSurvey = ""
+HipsQueryStore: isLoading = false
+HipsQueryStore: object = ""
+HipsQueryStore: projection = HipsProjection.TAN
+HipsQueryStore: rotationAngle = 0
+HipsQueryStore: setCenterX(x: number)
+HipsQueryStore: setCenterY(y: number)
+HipsQueryStore: setCoordsys(coordsys: HipsCoord)
+HipsQueryStore: setFov(fov: number)
+HipsQueryStore: setHeight(height: number)
+HipsQueryStore: setHipsSurvey(hipsSurvey: string)
+HipsQueryStore: setIsLoading(isLoading: boolean)
+HipsQueryStore: setObject(object: string)
+HipsQueryStore: setProjection(projection: HipsProjection)
+HipsQueryStore: setRotationAngle(rotationAngle: number)
+HipsQueryStore: setWidth(width: number)
+HipsQueryStore: size: Point2D
+HipsQueryStore: static PROJECTION_OPTION_MAP = new Map([ [HipsProjection.AZP, "zenithal/azimuthal perspective"], [HipsProjectio
+HipsQueryStore: static get Instance
+HipsQueryStore: surveyList: HipsSurvey[]
+HistogramWidgetStore: cacheBounds(minPix: number, maxPix: number): void
+HistogramWidgetStore: cacheNumBins(numBins: number): void
+HistogramWidgetStore: clearXBounds()
+HistogramWidgetStore: clearXYBounds()
+HistogramWidgetStore: clearYBounds()
+HistogramWidgetStore: coordinate: string
+HistogramWidgetStore: currentMaxPix: number | undefined
+HistogramWidgetStore: currentMinPix: number | undefined
+HistogramWidgetStore: currentNumBins: number | null | undefined
+HistogramWidgetStore: cursorX: number
+HistogramWidgetStore: dispose()
+HistogramWidgetStore: get effectivePolarization: Polarizations | undefined
+HistogramWidgetStore: get isAbleToGenerate: boolean
+HistogramWidgetStore: get isAutoScaledX
+HistogramWidgetStore: get isAutoScaledY
+HistogramWidgetStore: init(widgetSettings): void
+HistogramWidgetStore: initXYBoundaries(minXVal: number, maxXVal: number, minYVal: number, maxYVal: number)
+HistogramWidgetStore: isCurrentAutoBins: boolean
+HistogramWidgetStore: isCurrentAutoBounds: boolean
+HistogramWidgetStore: isFixedBounds: boolean
+HistogramWidgetStore: isFixedNumBins: boolean
+HistogramWidgetStore: isLogScaleY: boolean
+HistogramWidgetStore: isMeanRmsVisible: boolean
+HistogramWidgetStore: isMouseMoveIntoLinePlots: boolean
+HistogramWidgetStore: linePlotInitXYBoundaries: {minXVal: number; maxXVal: number; minYVal: number; maxYVal: number}
+HistogramWidgetStore: linePlotPointSize: number
+HistogramWidgetStore: lineWidth: number
+HistogramWidgetStore: maxNumBins: number
+HistogramWidgetStore: maxPix: number | undefined
+HistogramWidgetStore: maxX: number | undefined
+HistogramWidgetStore: maxY: number | undefined
+HistogramWidgetStore: minPix: number | undefined
+HistogramWidgetStore: minX: number | undefined
+HistogramWidgetStore: minY: number | undefined
+HistogramWidgetStore: numBins: number | null | undefined
+HistogramWidgetStore: onResetConfig()
+HistogramWidgetStore: plotType: PlotType
+HistogramWidgetStore: primaryLineColor: string
+HistogramWidgetStore: resetBounds()
+HistogramWidgetStore: resetNumBins()
+HistogramWidgetStore: setAutoBins(isAutoBins: boolean)
+HistogramWidgetStore: setAutoBounds(isAutoBounds: boolean)
+HistogramWidgetStore: setCoordinate(coordinate: string)
+HistogramWidgetStore: setCursor(cursorVal: number)
+HistogramWidgetStore: setLinePlotPointSize(val: number)
+HistogramWidgetStore: setLineWidth(val: number)
+HistogramWidgetStore: setLogScale(isLogScale: boolean)
+HistogramWidgetStore: setMaxNumBins(maxNumBins: number)
+HistogramWidgetStore: setMaxPix(maxPix: number)
+HistogramWidgetStore: setMeanRmsVisible(isMeanRmsVisible: boolean)
+HistogramWidgetStore: setMinPix(minPix: number)
+HistogramWidgetStore: setMouseMoveIntoLinePlots(isMouseMoveIntoLinePlots: boolean)
+HistogramWidgetStore: setNumBins(numBins: number)
+HistogramWidgetStore: setPlotType(val: PlotType)
+HistogramWidgetStore: setPrimaryLineColor(color: string)
+HistogramWidgetStore: setSettingsTabId(tabId: HistogramSettingsTabs)
+HistogramWidgetStore: setXBounds(minVal: number, maxVal: number)
+HistogramWidgetStore: setXYBounds(minX: number, maxX: number, minY: number, maxY: number)
+HistogramWidgetStore: setYBounds(minVal: number, maxVal: number)
+HistogramWidgetStore: settingsTabId: HistogramSettingsTabs
+HistogramWidgetStore: static calculateRequirementsMap(widgetsMap: Map<string, HistogramWidgetStore>)
+HistogramWidgetStore: static diffHistoRequirements(originalRequirements: Map<number, Map<number, CARTA.SetHistogramRequirements>>, updatedRequirements: Map<number, Map<number, CARTA.SetHistogramRequirements>>)
+HistogramWidgetStore: toConfig()
+ImageFittingIndividualStore: amplitude: number
+ImageFittingIndividualStore: center: Point2D
+ImageFittingIndividualStore: centerFixed: {x: boolean; y: boolean}
+ImageFittingIndividualStore: fwhm: Point2D
+ImageFittingIndividualStore: fwhmFixed: {x: boolean; y: boolean}
+ImageFittingIndividualStore: get centerWcs: WCSPoint2D | null
+ImageFittingIndividualStore: get fixedParamNum: number
+ImageFittingIndividualStore: get fixedParams: boolean[]
+ImageFittingIndividualStore: get fwhmWcs: WCSPoint2D | null
+ImageFittingIndividualStore: get hasValidParams: boolean
+ImageFittingIndividualStore: get isAllFixed: boolean
+ImageFittingIndividualStore: isAmplitudeFixed: boolean
+ImageFittingIndividualStore: isPaFixed: boolean
+ImageFittingIndividualStore: pa: number
+ImageFittingIndividualStore: setAmplitude(val: number): boolean
+ImageFittingIndividualStore: setCenterX(val: number): boolean
+ImageFittingIndividualStore: setCenterXWcs(val: string): boolean
+ImageFittingIndividualStore: setCenterY(val: number): boolean
+ImageFittingIndividualStore: setCenterYWcs(val: string): boolean
+ImageFittingIndividualStore: setFwhmX(val: number): boolean
+ImageFittingIndividualStore: setFwhmXWcs(val: string): boolean
+ImageFittingIndividualStore: setFwhmY(val: number): boolean
+ImageFittingIndividualStore: setFwhmYWcs(val: string): boolean
+ImageFittingIndividualStore: setPa(val: number): boolean
+ImageFittingIndividualStore: toggleAmplitudeFixed()
+ImageFittingIndividualStore: toggleCenterXFixed()
+ImageFittingIndividualStore: toggleCenterYFixed()
+ImageFittingIndividualStore: toggleFwhmXFixed()
+ImageFittingIndividualStore: toggleFwhmYFixed()
+ImageFittingIndividualStore: togglePaFixed()
+ImageFittingStore: async createRegions()
+ImageFittingStore: backgroundOffset: number
+ImageFittingStore: cancelFitting()
+ImageFittingStore: clearComponents()
+ImageFittingStore: components: ImageFittingIndividualStore[]
+ImageFittingStore: deleteSelectedComponent()
+ImageFittingStore: fitImage()
+ImageFittingStore: get effectiveFrame: FrameStore | null
+ImageFittingStore: get fixedParamsNum: number
+ImageFittingStore: get frameOptions
+ImageFittingStore: get hasValidParams
+ImageFittingStore: get isFitDisabled
+ImageFittingStore: get regionOptions
+ImageFittingStore: get solverOptions
+ImageFittingStore: isAutoInitVal: boolean
+ImageFittingStore: isBackgroundOffsetFixed: boolean
+ImageFittingStore: isCancelling: boolean
+ImageFittingStore: isFitting: boolean
+ImageFittingStore: progress: number
+ImageFittingStore: resetBackgroundOffset()
+ImageFittingStore: resetFittingState()
+ImageFittingStore: selectedComponentIndex: number
+ImageFittingStore: selectedFileId: number
+ImageFittingStore: selectedRegionId: number
+ImageFittingStore: setBackgroundOffset(offset: number)
+ImageFittingStore: setComponents(num: number)
+ImageFittingStore: setIsAutoInitVal(isAuto: boolean)
+ImageFittingStore: setIsCancelling(isCancelling: boolean)
+ImageFittingStore: setIsFitting(isFitting: boolean)
+ImageFittingStore: setProgress(progress: number)
+ImageFittingStore: setResultString(regionId: number, fovInfo: CARTA.IRegionInfo, fixedParams: boolean[], values: CARTA.IGaussianComponent[], errors: CARTA.IGaussianComponent[], offsetValue: number, offsetError: number, integratedFluxValues: number[], integratedFluxErrors: number[], fittingLog: string)
+ImageFittingStore: setSelectedComponentIndex(index: number)
+ImageFittingStore: setSelectedFileId(id: number)
+ImageFittingStore: setSelectedRegionId(id: number)
+ImageFittingStore: setSolverType(type: CARTA.FittingSolverType)
+ImageFittingStore: shouldCreateModelImage: boolean
+ImageFittingStore: shouldCreateResidualImage: boolean
+ImageFittingStore: solverType: CARTA.FittingSolverType
+ImageFittingStore: static get Instance
+ImageFittingStore: toggleBackgroundOffsetFixed()
+ImageFittingStore: toggleCreateModelImage()
+ImageFittingStore: toggleCreateResidualImage()
+ImageViewConfigStore: addFrame(frame: FrameStore)
+ImageViewConfigStore: createColorBlending(): ColorBlendingStore | null
+ImageViewConfigStore: get colorBlendingImageMap: Map<number, ColorBlendingStore>
+ImageViewConfigStore: get colorBlendingImages: ColorBlendingStore[]
+ImageViewConfigStore: get currentImagePage
+ImageViewConfigStore: get frames: FrameStore[]
+ImageViewConfigStore: get imageListSummary: {type: ImageType; id: number}[]
+ImageViewConfigStore: get imageNames: string[]
+ImageViewConfigStore: get imageNum: number
+ImageViewConfigStore: get imagePanelMode
+ImageViewConfigStore: get imagesPerPage
+ImageViewConfigStore: get numImageColumns
+ImageViewConfigStore: get numImagePages
+ImageViewConfigStore: get numImageRows
+ImageViewConfigStore: get visibleFrames: FrameStore[]
+ImageViewConfigStore: get visibleImages: ImageViewItem[]
+ImageViewConfigStore: getImage(index: number): ImageViewItem
+ImageViewConfigStore: getImageListIndex(type: ImageType.FRAME | ImageType.COLOR_BLENDING, id: number): number
+ImageViewConfigStore: removeAllImages()
+ImageViewConfigStore: removeColorBlending(image: ColorBlendingStore)
+ImageViewConfigStore: removeFrame(fileId: number)
+ImageViewConfigStore: reorderImage(oldIndex: number, newIndex: number, length: number)
+ImageViewConfigStore: replaceFrame(index: number, frame: FrameStore)
+ImageViewConfigStore: static get Instance
+ImageViewOverlayStore: defaultStyleString(frame?: FrameStore): ASTSettingsString
+ImageViewOverlayStore: get fullViewHeight
+ImageViewOverlayStore: get fullViewWidth
+ImageViewOverlayStore: get minSize
+ImageViewOverlayStore: get padding: Padding
+ImageViewOverlayStore: get renderHeight
+ImageViewOverlayStore: get renderWidth
+ImageViewOverlayStore: get viewHeight
+ImageViewOverlayStore: get viewWidth
+ImageViewOverlayStore: styleString(frame?: FrameStore)
+LayerListWidgetStore: get restFreqFrameOptions
+LayerListWidgetStore: resetSelectedFrameIndex()
+LayerListWidgetStore: selectedFrameIndex: number
+LayerListWidgetStore: setSelectedFrameIndex(index: number)
+LayerListWidgetStore: setSettingsTabId(tab: TabId)
+LayerListWidgetStore: settingsTabId: TabId
+LayoutStore: applyLayout(layoutName: string): boolean
+LayoutStore: async deleteLayout(layoutName: string)
+LayoutStore: async fetchLayouts()
+LayoutStore: async renameLayout(oldName: string, newName: string)
+LayoutStore: async saveLayout()
+LayoutStore: currentLayoutName: string
+LayoutStore: get allLayoutNames: string[]
+LayoutStore: get hasPopoutWidget: boolean
+LayoutStore: get numSavedLayouts: number
+LayoutStore: get orderedLayoutNames: string[]
+LayoutStore: get userLayoutNames: string[]
+LayoutStore: hasServerSupport: boolean
+LayoutStore: layoutDialogMode: LayoutDialogMode | undefined
+LayoutStore: layoutExists(layoutName: string): boolean
+LayoutStore: layoutModel: Model | null
+LayoutStore: layoutRef: React.RefObject<Layout>
+LayoutStore: setLayoutToBeSaved(layoutName: string)
+LayoutStore: static TOASTER_TIMEOUT = 1500
+LayoutStore: static get Instance
+LogEntry: level: CARTA.ErrorSeverity
+LogEntry: message: string
+LogEntry: tags: string[]
+LogEntry: title: string
+LogStore: addDebug(message: string, tags: string[] = [], title: string = "")
+LogStore: addError(message: string, tags: string[] = [], title: string = "")
+LogStore: addInfo(message: string, tags: string[] = [], title: string = "")
+LogStore: addLog(entry: LogEntry)
+LogStore: addWarning(message: string, tags: string[] = [], title: string = "")
+LogStore: clearLog()
+LogStore: get newestMsg: string
+LogStore: hiddenTags: string[]
+LogStore: logEntries: LogEntry[]
+LogStore: logLevel: CARTA.ErrorSeverity
+LogStore: logLimit = 1000
+LogStore: setLevel(level: CARTA.ErrorSeverity)
+LogStore: static get Instance
+LogStore: toggleTag(tag: string)
+OverlayAxisSettings: color: string
+OverlayAxisSettings: get styleString
+OverlayAxisSettings: hasCustomColor: boolean
+OverlayAxisSettings: isVisible: boolean
+OverlayAxisSettings: setColor(color: string)
+OverlayAxisSettings: setCustomColor(hasCustomColor: boolean)
+OverlayAxisSettings: setVisible(isVisible: boolean = true)
+OverlayAxisSettings: setWidth(width: number)
+OverlayAxisSettings: width: number
+OverlayBeamSettings: get isSelectedFrameValid: boolean
+OverlayBeamSettings: selectedFileId: number
+OverlayBeamSettings: setSelectedFrame(selectedFileId: number)
+OverlayBeamSettings: settingsForDisplay: OverlayBeamStore | null
+OverlayBeamStore: color: string
+OverlayBeamStore: isVisible: boolean
+OverlayBeamStore: setColor(color: string)
+OverlayBeamStore: setShiftX(shift: number)
+OverlayBeamStore: setShiftY(shift: number)
+OverlayBeamStore: setType(type: BeamType)
+OverlayBeamStore: setVisible(isVisible: boolean)
+OverlayBeamStore: setWidth(width: number)
+OverlayBeamStore: shiftX: number
+OverlayBeamStore: shiftY: number
+OverlayBeamStore: type: BeamType
+OverlayBeamStore: width: number
+OverlayBorderSettings: color: string
+OverlayBorderSettings: get styleString
+OverlayBorderSettings: hasCustomColor: boolean
+OverlayBorderSettings: isVisible: boolean
+OverlayBorderSettings: setColor(color: string)
+OverlayBorderSettings: setCustomColor(hasCustomColor: boolean)
+OverlayBorderSettings: setVisible(isVisible: boolean = true)
+OverlayBorderSettings: setWidth(width: number)
+OverlayBorderSettings: width: number
+OverlayColorbarSettings: borderColor: string
+OverlayColorbarSettings: borderWidth: number
+OverlayColorbarSettings: color: string
+OverlayColorbarSettings: get labelWidth: number
+OverlayColorbarSettings: get numberWidth: number
+OverlayColorbarSettings: get rightBorderPos: number
+OverlayColorbarSettings: get stageWidth: number
+OverlayColorbarSettings: get textGap: number
+OverlayColorbarSettings: get totalWidth: number
+OverlayColorbarSettings: hasBorderCustomColor: boolean
+OverlayColorbarSettings: hasCustomColor: boolean
+OverlayColorbarSettings: hasLabelCustomColor: boolean
+OverlayColorbarSettings: hasLabelCustomText: boolean
+OverlayColorbarSettings: hasNumberCustomColor: boolean
+OverlayColorbarSettings: hasNumberCustomPrecision: boolean
+OverlayColorbarSettings: hasTickCustomColor: boolean
+OverlayColorbarSettings: isBorderVisible: boolean
+OverlayColorbarSettings: isGradientVisible: boolean
+OverlayColorbarSettings: isInteractive: boolean
+OverlayColorbarSettings: isLabelVisible: boolean
+OverlayColorbarSettings: isNumberVisible: boolean
+OverlayColorbarSettings: isTickVisible: boolean
+OverlayColorbarSettings: isVisible: boolean
+OverlayColorbarSettings: labelColor: string
+OverlayColorbarSettings: labelFont: number
+OverlayColorbarSettings: labelFontSize: number
+OverlayColorbarSettings: labelRotation: number
+OverlayColorbarSettings: numberColor: string
+OverlayColorbarSettings: numberFont: number
+OverlayColorbarSettings: numberFontSize: number
+OverlayColorbarSettings: numberPrecision: number
+OverlayColorbarSettings: numberRotation: number
+OverlayColorbarSettings: offset: number
+OverlayColorbarSettings: position: "right" | "top" | "bottom"
+OverlayColorbarSettings: setBorderColor(color: string)
+OverlayColorbarSettings: setBorderCustomColor(hasBorderCustomColor: boolean)
+OverlayColorbarSettings: setBorderVisible(isBorderVisible: boolean)
+OverlayColorbarSettings: setBorderWidth(width: number)
+OverlayColorbarSettings: setColor(color: string)
+OverlayColorbarSettings: setCustomColor(hasCustomColor: boolean)
+OverlayColorbarSettings: setGradientVisible(isGradientVisible: boolean)
+OverlayColorbarSettings: setInteractive(isInteractive: boolean)
+OverlayColorbarSettings: setLabelColor(color: string)
+OverlayColorbarSettings: setLabelCustomColor(hasLabelCustomColor: boolean)
+OverlayColorbarSettings: setLabelCustomText(hasLabelCustomText: boolean)
+OverlayColorbarSettings: setLabelFont(font: number)
+OverlayColorbarSettings: setLabelFontSize(fontSize: number)
+OverlayColorbarSettings: setLabelRotation(rotation: number)
+OverlayColorbarSettings: setLabelVisible(isLabelVisible: boolean)
+OverlayColorbarSettings: setNumberColor(color: string)
+OverlayColorbarSettings: setNumberCustomColor(hasNumberCustomColor: boolean)
+OverlayColorbarSettings: setNumberCustomPrecision(hasNumberCustomPrecision: boolean)
+OverlayColorbarSettings: setNumberFont(font: number)
+OverlayColorbarSettings: setNumberFontSize(fontSize: number)
+OverlayColorbarSettings: setNumberPrecision(precision: number)
+OverlayColorbarSettings: setNumberRotation(rotation: number)
+OverlayColorbarSettings: setNumberVisible(isNumberVisible: boolean)
+OverlayColorbarSettings: setOffset(offset: number)
+OverlayColorbarSettings: setPosition(position: "right" | "top" | "bottom")
+OverlayColorbarSettings: setTickColor(color: string)
+OverlayColorbarSettings: setTickCustomColor(hasTickCustomColor: boolean)
+OverlayColorbarSettings: setTickDensity(density: number)
+OverlayColorbarSettings: setTickLen(len: number)
+OverlayColorbarSettings: setTickVisible(isTickVisible: boolean)
+OverlayColorbarSettings: setTickWidth(width: number)
+OverlayColorbarSettings: setVisible(isVisible: boolean)
+OverlayColorbarSettings: setWidth(width: number)
+OverlayColorbarSettings: tickColor: string
+OverlayColorbarSettings: tickDensity: number
+OverlayColorbarSettings: tickLen: number
+OverlayColorbarSettings: tickWidth: number
+OverlayColorbarSettings: width: number
+OverlayGlobalSettings: color: string
+OverlayGlobalSettings: defaultEpoch: string
+OverlayGlobalSettings: defaultEquinox: string
+OverlayGlobalSettings: defaultSystem: SystemType
+OverlayGlobalSettings: get explicitSystem
+OverlayGlobalSettings: isValidWcs: boolean
+OverlayGlobalSettings: labelType: LabelType
+OverlayGlobalSettings: setColor(color: string)
+OverlayGlobalSettings: setDefaultEpoch(epoch: string)
+OverlayGlobalSettings: setDefaultEquinox(equinox: string)
+OverlayGlobalSettings: setDefaultSystem(system: SystemType)
+OverlayGlobalSettings: setLabelType(labelType: LabelType)
+OverlayGlobalSettings: setSystem(system: SystemType)
+OverlayGlobalSettings: setTolerance(tolerance: number)
+OverlayGlobalSettings: setValidWcs(isValidWcs: boolean)
+OverlayGlobalSettings: styleString(frame?: FrameStore)
+OverlayGlobalSettings: system: SystemType
+OverlayGlobalSettings: tolerance: number
+OverlayGridSettings: color: string
+OverlayGridSettings: gapX: number
+OverlayGridSettings: gapY: number
+OverlayGridSettings: get styleString
+OverlayGridSettings: hasCustomColor: boolean
+OverlayGridSettings: hasCustomGap: boolean
+OverlayGridSettings: isVisible: boolean
+OverlayGridSettings: setColor(color: string)
+OverlayGridSettings: setCustomColor(hasCustomColor: boolean)
+OverlayGridSettings: setCustomGap(hasCustomGap: boolean = true)
+OverlayGridSettings: setGapX(gap: number)
+OverlayGridSettings: setGapY(gap: number)
+OverlayGridSettings: setVisible(isVisible: boolean = true)
+OverlayGridSettings: setWidth(width: number)
+OverlayGridSettings: width: number
+OverlayLabelSettings: color: string
+OverlayLabelSettings: customLabelX: string
+OverlayLabelSettings: customLabelY: string
+OverlayLabelSettings: font: number
+OverlayLabelSettings: fontSize: number
+OverlayLabelSettings: get isShown
+OverlayLabelSettings: get styleString
+OverlayLabelSettings: hasCustomColor: boolean
+OverlayLabelSettings: hasCustomText: boolean
+OverlayLabelSettings: hasRaDecReference: boolean
+OverlayLabelSettings: isHidden: boolean
+OverlayLabelSettings: isVisible: boolean
+OverlayLabelSettings: setColor(color: string)
+OverlayLabelSettings: setCustomColor(hasCustomColor: boolean)
+OverlayLabelSettings: setCustomLabelX(label: string)
+OverlayLabelSettings: setCustomLabelY(label: string)
+OverlayLabelSettings: setCustomText(hasCustomText: boolean)
+OverlayLabelSettings: setFont(font: number)
+OverlayLabelSettings: setFontSize(fontSize: number)
+OverlayLabelSettings: setHidden(isHidden: boolean)
+OverlayLabelSettings: setRaDecReference(hasRaDecReference: boolean)
+OverlayLabelSettings: setVisible(isVisible: boolean = true)
+OverlayNumberSettings: color: string
+OverlayNumberSettings: cursorFormatStringX(precision: number)
+OverlayNumberSettings: cursorFormatStringY(precision: number)
+OverlayNumberSettings: defaultFormatX: NumberFormatType | undefined
+OverlayNumberSettings: defaultFormatY: NumberFormatType | undefined
+OverlayNumberSettings: font: number
+OverlayNumberSettings: fontSize: number
+OverlayNumberSettings: formatX: NumberFormatType
+OverlayNumberSettings: formatY: NumberFormatType
+OverlayNumberSettings: get formatStringX
+OverlayNumberSettings: get formatStringY
+OverlayNumberSettings: get formatTypeX: NumberFormatType | undefined
+OverlayNumberSettings: get formatTypeY: NumberFormatType | undefined
+OverlayNumberSettings: get isShown
+OverlayNumberSettings: get styleString
+OverlayNumberSettings: hasCustomColor: boolean
+OverlayNumberSettings: hasCustomFormat: boolean
+OverlayNumberSettings: hasCustomPrecision: boolean
+OverlayNumberSettings: isHidden: boolean
+OverlayNumberSettings: isValidWcs: boolean
+OverlayNumberSettings: isVisible: boolean
+OverlayNumberSettings: precision: number
+OverlayNumberSettings: setColor(color: string)
+OverlayNumberSettings: setCustomColor(hasCustomColor: boolean)
+OverlayNumberSettings: setCustomFormat(hasCustomFormat: boolean)
+OverlayNumberSettings: setCustomPrecision(hasCustomPrecision: boolean)
+OverlayNumberSettings: setDefaultFormatX(format: NumberFormatType | undefined)
+OverlayNumberSettings: setDefaultFormatY(format: NumberFormatType | undefined)
+OverlayNumberSettings: setFont(font: number)
+OverlayNumberSettings: setFontSize(fontSize: number)
+OverlayNumberSettings: setFormatX(format: NumberFormatType)
+OverlayNumberSettings: setFormatY(format: NumberFormatType)
+OverlayNumberSettings: setHidden(isHidden: boolean)
+OverlayNumberSettings: setPrecision(precision: number)
+OverlayNumberSettings: setValidWcs(isValidWcs: boolean)
+OverlayNumberSettings: setVisible(isVisible: boolean = true)
+OverlaySettings: axes: OverlayAxisSettings
+OverlaySettings: beam: OverlayBeamSettings
+OverlaySettings: border: OverlayBorderSettings
+OverlaySettings: colorbar: OverlayColorbarSettings
+OverlaySettings: defaultGap = 5
+OverlaySettings: get colorbarHoverInfoHeight: number
+OverlaySettings: get cumulativeLabelGap
+OverlaySettings: get isImgCoordinates
+OverlaySettings: get isLabelsHidden
+OverlaySettings: get isWcsCoordinates
+OverlaySettings: get labelWidth: number
+OverlaySettings: get numberWidth: number
+OverlaySettings: get paddingBottom: number
+OverlaySettings: get paddingLeft: number
+OverlaySettings: get paddingRight: number
+OverlaySettings: get paddingTop: number
+OverlaySettings: get shouldShowNumbers
+OverlaySettings: get titleGap
+OverlaySettings: global: OverlayGlobalSettings
+OverlaySettings: grid: OverlayGridSettings
+OverlaySettings: isVisible: boolean
+OverlaySettings: labels: OverlayLabelSettings
+OverlaySettings: numbers: OverlayNumberSettings
+OverlaySettings: setDefaultsFromFrame(frame: FrameStore)
+OverlaySettings: setFormatsFromSystem()
+OverlaySettings: setVisible(isVisible: boolean)
+OverlaySettings: static get Instance
+OverlaySettings: ticks: OverlayTickSettings
+OverlaySettings: title: OverlayTitleSettings
+OverlaySettings: toggleLabels()
+OverlayTickSettings: color: string
+OverlayTickSettings: densityX: number
+OverlayTickSettings: densityY: number
+OverlayTickSettings: get styleString
+OverlayTickSettings: hasCustomColor: boolean
+OverlayTickSettings: hasCustomDensity: boolean
+OverlayTickSettings: isVisible: boolean
+OverlayTickSettings: length: number
+OverlayTickSettings: majorLength: number
+OverlayTickSettings: setColor(color: string)
+OverlayTickSettings: setCustomColor(hasCustomColor: boolean)
+OverlayTickSettings: setCustomDensity(hasCustomDensity: boolean = true)
+OverlayTickSettings: setDensityX(density: number)
+OverlayTickSettings: setDensityY(density: number)
+OverlayTickSettings: setDrawAll(shouldDrawAll: boolean = true)
+OverlayTickSettings: setLength(length: number)
+OverlayTickSettings: setMajorLength(length: number)
+OverlayTickSettings: setVisible(isVisible: boolean)
+OverlayTickSettings: setWidth(width: number)
+OverlayTickSettings: shouldDrawAll: boolean
+OverlayTickSettings: width: number
+OverlayTitleSettings: color: string
+OverlayTitleSettings: font: number
+OverlayTitleSettings: fontSize: number
+OverlayTitleSettings: get isShown
+OverlayTitleSettings: get styleString
+OverlayTitleSettings: hasCustomColor: boolean
+OverlayTitleSettings: hasCustomText: boolean
+OverlayTitleSettings: isHidden: boolean
+OverlayTitleSettings: isVisible: boolean
+OverlayTitleSettings: setColor(color: string)
+OverlayTitleSettings: setCustomColor(hasCustomColor: boolean)
+OverlayTitleSettings: setCustomText(hasCustomTitle: boolean)
+OverlayTitleSettings: setFont(font: number)
+OverlayTitleSettings: setFontSize(fontSize: number)
+OverlayTitleSettings: setHidden(isHidden: boolean)
+OverlayTitleSettings: setVisible(isVisible: boolean = true)
+Padding: bottom: number
+Padding: left: number
+Padding: right: number
+Padding: top: number
+PointAnnotationStore: getAnnotationStyles()
+PointAnnotationStore: getAnnotationStylesForExport()
+PointAnnotationStore: initializeStyles(annotationStyles: {pointShape: CARTA.PointAnnotationShape; pointWidth: number})
+PointAnnotationStore: pointShape: CARTA.PointAnnotationShape
+PointAnnotationStore: pointWidth: number
+PointAnnotationStore: setPointShape(pointShape: CARTA.PointAnnotationShape)
+PointAnnotationStore: setPointWidth(width: number)
+PreferenceStore: async clearPreferences(keys: PreferenceKeys[])
+PreferenceStore: async fetchPreferences()
+PreferenceStore: async setPreference(key: PreferenceKeys, value: any)
+PreferenceStore: get animationCompressionQuality: number
+PreferenceStore: get annotationColor: string
+PreferenceStore: get annotationDashLength: number
+PreferenceStore: get annotationLineWidth: number
+PreferenceStore: get astColor: string
+PreferenceStore: get autoWCSMatching: WCSMatchingType
+PreferenceStore: get beamColor: string
+PreferenceStore: get beamType: BeamType
+PreferenceStore: get beamWidth: number
+PreferenceStore: get catalogDisplayedColumnSize: number
+PreferenceStore: get catalogTableSeparatorPosition: string
+PreferenceStore: get colorbarPosition: "right" | "top" | "bottom"
+PreferenceStore: get colorbarTicksDensity: number
+PreferenceStore: get colorbarWidth: number
+PreferenceStore: get colormap: string
+PreferenceStore: get colormapHex: string
+PreferenceStore: get colormapHexStart: string
+PreferenceStore: get contourChunkSize: number
+PreferenceStore: get contourColor: string
+PreferenceStore: get contourColormap: string
+PreferenceStore: get contourCompressionLevel: number
+PreferenceStore: get contourControlMapWidth: number
+PreferenceStore: get contourDecimation: number
+PreferenceStore: get contourGeneratorType: ContourGeneratorType
+PreferenceStore: get contourNumLevels: number
+PreferenceStore: get contourSmoothingFactor: number
+PreferenceStore: get contourSmoothingMode: CARTA.SmoothingMode
+PreferenceStore: get contourThickness: number
+PreferenceStore: get cursorInfoVisible: string
+PreferenceStore: get cursorPosition: string
+PreferenceStore: get enabledLoggingEventNames: string[]
+PreferenceStore: get existLayoutMapping: {[key: string]: string}
+PreferenceStore: get fileFilterMode: FileFilterMode
+PreferenceStore: get fileFilteringType: FileFilteringType
+PreferenceStore: get fileSortingString: string
+PreferenceStore: get gpuTileCache: number
+PreferenceStore: get hasAipsBeamSupport: boolean
+PreferenceStore: get hasTelemetryConsentShown: boolean
+PreferenceStore: get hasTransparentImageBackground: boolean
+PreferenceStore: get imageCompressionQuality: number
+PreferenceStore: get imagePanelColumns: number
+PreferenceStore: get imagePanelMode: ImagePanelMode
+PreferenceStore: get imagePanelRows: number
+PreferenceStore: get isAstGridVisible: boolean
+PreferenceStore: get isAstLabelsVisible: boolean
+PreferenceStore: get isBeamVisible: boolean
+PreferenceStore: get isCodeSnippetsEnabled: boolean
+PreferenceStore: get isColorbarInteractive: boolean
+PreferenceStore: get isColorbarLabelVisible: boolean
+PreferenceStore: get isColorbarVisible: boolean
+PreferenceStore: get isContourColormapEnabled: boolean
+PreferenceStore: get isCursorFrozen: boolean
+PreferenceStore: get isDragPanning: boolean
+PreferenceStore: get isDynamicLayoutEnabled: boolean
+PreferenceStore: get isHighDimPriority: boolean
+PreferenceStore: get isImageMultiPanelEnabled: boolean
+PreferenceStore: get isLowBandwidthMode: boolean
+PreferenceStore: get isPVAxesOrderReverse: boolean
+PreferenceStore: get isPixelGridVisible: boolean
+PreferenceStore: get isRegionCornerMode: boolean
+PreferenceStore: get isSelectingAllLogEvents: boolean
+PreferenceStore: get isSelectingIndeterminateLogEvents: boolean
+PreferenceStore: get isStatsPanelEnabled: boolean
+PreferenceStore: get isTelemetryLogging: boolean
+PreferenceStore: get isVectorOverlayColormapEnabled: boolean
+PreferenceStore: get isVectorOverlayFractionalIntensity: boolean
+PreferenceStore: get isZoomRAWMode: boolean
+PreferenceStore: get lastUsedFolder: string
+PreferenceStore: get latestRelease: string
+PreferenceStore: get layout: string
+PreferenceStore: get nanAlpha: number
+PreferenceStore: get nanColorHex: string
+PreferenceStore: get percentile: number
+PreferenceStore: get pixelGridColor: string
+PreferenceStore: get pointAnnotationShape: CARTA.PointAnnotationShape
+PreferenceStore: get pointAnnotationWidth: number
+PreferenceStore: get pvPreviewCubeSizeLimit: number
+PreferenceStore: get regionColor: string
+PreferenceStore: get regionCreationMode: string
+PreferenceStore: get regionDashLength: number
+PreferenceStore: get regionLineWidth: number
+PreferenceStore: get regionPasteOffsetUnit: PasteOffsetUnit
+PreferenceStore: get regionSize: number
+PreferenceStore: get regionType: CARTA.RegionType
+PreferenceStore: get scaling: FrameScaling
+PreferenceStore: get scalingAlpha: number
+PreferenceStore: get scalingGamma: number
+PreferenceStore: get shouldAutoLaunch: boolean
+PreferenceStore: get shouldAutoSelectImageOverlayCoordinateColumns: boolean
+PreferenceStore: get shouldCheckNewRelease: boolean
+PreferenceStore: get shouldKeepLastUsedFolder: boolean
+PreferenceStore: get shouldLimitOverlayRedraw: boolean
+PreferenceStore: get shouldStreamContoursWhileZooming: boolean
+PreferenceStore: get shouldUseSmoothedBiasContrast: boolean
+PreferenceStore: get spectralMatchingType: SpectralType
+PreferenceStore: get statsPanelMode: number
+PreferenceStore: get stopAnimationPlaybackMinutes: number
+PreferenceStore: get systemTileCache: number
+PreferenceStore: get telemetryMode: TelemetryMode
+PreferenceStore: get telemetryUuid: string
+PreferenceStore: get textAnnotationLineWidth: number
+PreferenceStore: get theme: string
+PreferenceStore: get vectorOverlayColor: string
+PreferenceStore: get vectorOverlayColormap: string
+PreferenceStore: get vectorOverlayPixelAveraging: number
+PreferenceStore: get vectorOverlayThickness: number
+PreferenceStore: get wcsType: string
+PreferenceStore: get zoomMode: string
+PreferenceStore: get zoomPoint: string
+PreferenceStore: isEventLoggingEnabled(eventType: CARTA.EventType): boolean
+PreferenceStore: isPreferenceReady: boolean
+PreferenceStore: isWCSMatchingEnabled(matchingType: WCSMatchingType): boolean
+PreferenceStore: preferences: Map<PreferenceKeys, any>
+PreferenceStore: resetAnnotationSettings()
+PreferenceStore: resetCatalogSettings()
+PreferenceStore: resetCompatibilitySettings()
+PreferenceStore: resetContourConfigSettings()
+PreferenceStore: resetGlobalSettings()
+PreferenceStore: resetLayoutSettings()
+PreferenceStore: resetLogEventSettings()
+PreferenceStore: resetOverlayConfigSettings()
+PreferenceStore: resetPerformanceSettings()
+PreferenceStore: resetRegionSettings()
+PreferenceStore: resetRenderConfigSettings()
+PreferenceStore: resetSilentSettings()
+PreferenceStore: resetTelemetrySettings()
+PreferenceStore: resetVectorOverlayConfigSettings()
+PreferenceStore: selectAllLogEvents()
+PreferenceStore: static get Instance
+ProfileFittingIndividualStore: amp: number
+ProfileFittingIndividualStore: center: number
+ProfileFittingIndividualStore: fwhm: number
+ProfileFittingIndividualStore: get isReadyToFit: boolean
+ProfileFittingIndividualStore: isLockedAmp: boolean
+ProfileFittingIndividualStore: isLockedCenter: boolean
+ProfileFittingIndividualStore: isLockedFwhm: boolean
+ProfileFittingIndividualStore: resultAmp: number
+ProfileFittingIndividualStore: resultAmpError: number
+ProfileFittingIndividualStore: resultCenter: number
+ProfileFittingIndividualStore: resultCenterError: number
+ProfileFittingIndividualStore: resultFwhm: number
+ProfileFittingIndividualStore: resultFwhmError: number
+ProfileFittingIndividualStore: resultIntegral: number
+ProfileFittingIndividualStore: resultIntegralError: number
+ProfileFittingIndividualStore: setAmp(val: number)
+ProfileFittingIndividualStore: setCenter(val: number)
+ProfileFittingIndividualStore: setFwhm(val: number)
+ProfileFittingIndividualStore: setLockedAmp(isLockedAmp: boolean)
+ProfileFittingIndividualStore: setLockedCenter(isLockedCenter: boolean)
+ProfileFittingIndividualStore: setLockedFwhm(isLockedFwhm: boolean)
+ProfileFittingIndividualStore: setResultAmp(val: number)
+ProfileFittingIndividualStore: setResultAmpError(val: number)
+ProfileFittingIndividualStore: setResultCenter(val: number)
+ProfileFittingIndividualStore: setResultCenterError(val: number)
+ProfileFittingIndividualStore: setResultFwhm(val: number)
+ProfileFittingIndividualStore: setResultFwhmError(val: number)
+ProfileFittingIndividualStore: setResultIntegral(val: number)
+ProfileFittingIndividualStore: setResultIntegralError(val: number)
+ProfileFittingStore: autoDetect(): void
+ProfileFittingStore: components: ProfileFittingIndividualStore[]
+ProfileFittingStore: continuum: FittingContinuum
+ProfileFittingStore: deleteSelectedComponent()
+ProfileFittingStore: detectedComponentN: number
+ProfileFittingStore: fitData(): void
+ProfileFittingStore: function: FittingFunction
+ProfileFittingStore: get autoDetectResultText: string
+ProfileFittingStore: get baseLinePoint2DArray: Point2D[]
+ProfileFittingStore: get componentPlottingBoxes: LinePlotInsideBoxMarker[]
+ProfileFittingStore: get componentResultNumber: LinePlotInsideTextMarker[]
+ProfileFittingStore: get fittingData: {x: number[]; y: Float32Array | Float64Array} | null
+ProfileFittingStore: get individualModelPoint2DArrays: Array<Point2D[]>
+ProfileFittingStore: get isReadyToFit: boolean
+ProfileFittingStore: get modelPoint2DArray: Point2D[]
+ProfileFittingStore: get residualPoint2DArray: Point2D[]
+ProfileFittingStore: get resultString: string
+ProfileFittingStore: get selectedComponent: ProfileFittingIndividualStore | null
+ProfileFittingStore: hasAutoDetectResult: boolean
+ProfileFittingStore: hasResult: boolean
+ProfileFittingStore: isAutoDetectWithCont: boolean
+ProfileFittingStore: isAutoDetectWithFitting: boolean
+ProfileFittingStore: isCursorSelectingComponent: boolean
+ProfileFittingStore: isCursorSelectingSlope: boolean
+ProfileFittingStore: isCursorSelectingYIntercept: boolean
+ProfileFittingStore: isLockedSlope: boolean
+ProfileFittingStore: isLockedYIntercept: boolean
+ProfileFittingStore: isResidualEnabled: boolean
+ProfileFittingStore: originData: {x: number[]; y: Float32Array | Float64Array}
+ProfileFittingStore: resultLog: string
+ProfileFittingStore: resultResidual: Float32Array | Float64Array
+ProfileFittingStore: resultSlope: number
+ProfileFittingStore: resultSlopeError: number
+ProfileFittingStore: resultYIntercept: number
+ProfileFittingStore: resultYInterceptError: number
+ProfileFittingStore: selectedIndex: number
+ProfileFittingStore: setComponentByCursor(xMin: number, xMax: number, yMin: number, yMax: number)
+ProfileFittingStore: setComponents(length: number, shouldReset?: boolean)
+ProfileFittingStore: setContinuum(val: FittingContinuum)
+ProfileFittingStore: setDetectedComponentN(val: number)
+ProfileFittingStore: setEnableResidual(isResidualEnabled: boolean)
+ProfileFittingStore: setFunction(val: FittingFunction)
+ProfileFittingStore: setHasAutoDetectResult(hasAutoDetectResult: boolean)
+ProfileFittingStore: setHasResult(hasResult: boolean)
+ProfileFittingStore: setIsAutoDetectWithCont(isAutoDetectWithCont: boolean)
+ProfileFittingStore: setIsAutoDetectWithFitting(isAutoDetectWithFitting: boolean)
+ProfileFittingStore: setIsCursorSelectingComponentOn(isCursorSelectingComponent: boolean)
+ProfileFittingStore: setIsCursorSelectingSlope(isCursorSelectingSlope: boolean)
+ProfileFittingStore: setIsCursorSelectingYIntercept(isCursorSelectingYIntercept: boolean)
+ProfileFittingStore: setLockedSlope(isLockedSlope: boolean)
+ProfileFittingStore: setLockedYIntercept(isLockedYIntercept: boolean)
+ProfileFittingStore: setOriginData(x: number[], y: Float32Array | Float64Array)
+ProfileFittingStore: setResultLog(val: string)
+ProfileFittingStore: setResultResidual(val: Float32Array | Float64Array)
+ProfileFittingStore: setResultSlope(val: number)
+ProfileFittingStore: setResultSlopeError(val: number)
+ProfileFittingStore: setResultYIntercept(val: number)
+ProfileFittingStore: setResultYInterceptError(val: number)
+ProfileFittingStore: setSelectedIndex(val: number)
+ProfileFittingStore: setSlope(val: number)
+ProfileFittingStore: setYIntercept(val: number)
+ProfileFittingStore: slope: number
+ProfileFittingStore: yIntercept: number
+ProfileSmoothingStore: binWidth: number
+ProfileSmoothingStore: boxcarSize: number
+ProfileSmoothingStore: colorMap: Map<string, string>
+ProfileSmoothingStore: decimationWidth: number
+ProfileSmoothingStore: gaussianSigma: number
+ProfileSmoothingStore: get comments: string[]
+ProfileSmoothingStore: get exportData
+ProfileSmoothingStore: get gaussianAlpha: number
+ProfileSmoothingStore: get gaussianKernel: number
+ProfileSmoothingStore: getDecimatedPoint2DArray(x: number[], y: Float32Array | Float64Array, decimationWidth: number, xMinIndex?: number, xMaxIndex?: number): Point2D[]
+ProfileSmoothingStore: getSmoothingPoint2DArray(x: number[], y: Float32Array | Float64Array, xMinIndex?: number, xMaxIndex?: number): Point2D[]
+ProfileSmoothingStore: getSmoothingValues(x: number[], y: Float32Array | Float64Array, xMinIndex?: number, xMaxIndex?: number): {x: number[]; y: Float32Array | Float64Array | undefined}
+ProfileSmoothingStore: hanningSize: number
+ProfileSmoothingStore: isOverlayOn: boolean
+ProfileSmoothingStore: lineColor: string
+ProfileSmoothingStore: lineType: PlotType
+ProfileSmoothingStore: lineWidth: number
+ProfileSmoothingStore: pointRadius: number
+ProfileSmoothingStore: savitzkyGolayOrder: number
+ProfileSmoothingStore: savitzkyGolaySize: number
+ProfileSmoothingStore: selectedLine: string
+ProfileSmoothingStore: setBinWidth(val: number)
+ProfileSmoothingStore: setBoxcarSize(val: number)
+ProfileSmoothingStore: setColorMap(key: string, color: string)
+ProfileSmoothingStore: setDecimationWidth(val: number)
+ProfileSmoothingStore: setGaussianSigma(val: number)
+ProfileSmoothingStore: setHanningSize(val: number)
+ProfileSmoothingStore: setIsOverlayOn(isOverlayOn: boolean)
+ProfileSmoothingStore: setLineColor(color: string)
+ProfileSmoothingStore: setLineType(val: PlotType)
+ProfileSmoothingStore: setLineWidth(val: number)
+ProfileSmoothingStore: setPointRadius(val: number)
+ProfileSmoothingStore: setSavitzkyGolayOrder(val: number)
+ProfileSmoothingStore: setSavitzkyGolaySize(val: number)
+ProfileSmoothingStore: setSelectedLine(key: string)
+ProfileSmoothingStore: setType(val: SmoothingType)
+ProfileSmoothingStore: type: SmoothingType
+PvGeneratorWidgetStore: dispose()
+PvGeneratorWidgetStore: get effectivePreviewRegionId: number
+PvGeneratorWidgetStore: get previewRegionOptions: OptionProps[]
+PvGeneratorWidgetStore: get regionOptions: OptionProps[]
+PvGeneratorWidgetStore: isReverse: boolean
+PvGeneratorWidgetStore: onResizePreviewWidget(width: number, height: number)
+PvGeneratorWidgetStore: previewFrame: FrameStore | null
+PvGeneratorWidgetStore: previewFullViewHeight: number
+PvGeneratorWidgetStore: previewFullViewWidth: number
+PvGeneratorWidgetStore: previewRegionId: number
+PvGeneratorWidgetStore: pvCutRegionId: number | null
+PvGeneratorWidgetStore: range: CARTA.IIntBounds
+PvGeneratorWidgetStore: removePreviewFrame(id: number)
+PvGeneratorWidgetStore: requestPV(isPreview: boolean = false, pvGeneratorId?: string)
+PvGeneratorWidgetStore: requestingPVCancelled(pvGeneratorId: string)
+PvGeneratorWidgetStore: setKeep(shouldKeep: boolean)
+PvGeneratorWidgetStore: setPreviewFrame(frame: FrameStore | null)
+PvGeneratorWidgetStore: setPreviewRegionId(regionId: number)
+PvGeneratorWidgetStore: setPvCutRegionId(regionId: number | null)
+PvGeneratorWidgetStore: setReverse(isReverse: boolean)
+PvGeneratorWidgetStore: setSpectralCoordinate(coordStr: string)
+PvGeneratorWidgetStore: setSpectralRange(range: CARTA.IIntBounds)
+PvGeneratorWidgetStore: setSpectralSystem(specsys: SpectralSystem)
+PvGeneratorWidgetStore: setWidth(val: number)
+PvGeneratorWidgetStore: setXYRebin(val: number)
+PvGeneratorWidgetStore: setZRebin(val: number)
+PvGeneratorWidgetStore: shouldKeep: boolean
+PvGeneratorWidgetStore: width: number
+PvGeneratorWidgetStore: xyRebin: number
+PvGeneratorWidgetStore: zRebin: number
+PvPreviewOverlayStore: get fullViewHeight
+PvPreviewOverlayStore: get fullViewWidth
+PvPreviewOverlayStore: get viewHeight
+PvPreviewOverlayStore: get viewWidth
+RegionSetStore: addAnnCompassRegion(point: Point2D, length: number, isTemporary: boolean = false)
+RegionSetStore: addAnnEllipticalRegion(center: Point2D, semiMajor: number, semiMinor: number, isTemporary: boolean = false)
+RegionSetStore: addAnnLineRegion(points: Point2D[], isTemporary: boolean = false)
+RegionSetStore: addAnnPointRegion(center: Point2D, shape?: CARTA.PointAnnotationShape, isCursorRegion = false)
+RegionSetStore: addAnnPolygonalRegion(points: Point2D[], isTemporary: boolean = false)
+RegionSetStore: addAnnPolylineRegion(points: Point2D[], isTemporary: boolean = false)
+RegionSetStore: addAnnRectangularRegion(center: Point2D, width: number, height: number, isTemporary: boolean = false)
+RegionSetStore: addAnnRulerRegion(points: Point2D[], isTemporary: boolean = false)
+RegionSetStore: addAnnTextRegion(center: Point2D, width: number, height: number, isTemporary: boolean = false)
+RegionSetStore: addAnnVectorRegion(points: Point2D[], isTemporary: boolean = false)
+RegionSetStore: addEllipticalRegion(center: Point2D, semiMajor: number, semiMinor: number, isTemporary: boolean = false)
+RegionSetStore: addExistingRegion(points: Point2D[], rotation: number, regionType: CARTA.RegionType, regionId: number, name: string, color: string, lineWidth: number, dashes: number[], isTemporary = true, annotationStyles?: any)
+RegionSetStore: addLineRegion(points: Point2D[], isTemporary: boolean = false)
+RegionSetStore: addPointRegion(center: Point2D, isCursorRegion = false)
+RegionSetStore: addPolygonalRegion(points: Point2D[], isTemporary: boolean = false)
+RegionSetStore: addPolylineRegion(points: Point2D[], isTemporary: boolean = false)
+RegionSetStore: addRectangularRegion(center: Point2D, width: number, height: number, isTemporary: boolean = false)
+RegionSetStore: applyRegionBoxSelection(regionIds: number[])
+RegionSetStore: async addRegionAsync(regionType: CARTA.RegionType, points: Point2D[], rotation: number = 0, regionName: string = ""): Promise<RegionStore>
+RegionSetStore: beginRegionDrag(origin: RegionStore)
+RegionSetStore: clearSelection()
+RegionSetStore: deleteRegion(region: RegionStore)
+RegionSetStore: endRegionDrag(origin: RegionStore)
+RegionSetStore: focusedRegion: RegionStore | null
+RegionSetStore: get areAllEditableRegionsLocked: boolean
+RegionSetStore: get areAllSelectedRegionsLocked: boolean
+RegionSetStore: get editableRegionsList: RegionStore[]
+RegionSetStore: get editableRegionsOpacity: RegionOpacity
+RegionSetStore: get isNewRegionAnnotation: boolean
+RegionSetStore: get regionList: {id: number; type: CARTA.RegionType}[]
+RegionSetStore: get regionMap: Map<number, RegionStore>
+RegionSetStore: get regionsAndAnnotationsForRender: RegionStore[]
+RegionSetStore: get selectedRegionCount: number
+RegionSetStore: get selectedRegionsList: RegionStore[]
+RegionSetStore: get selectedRegionsOpacity: RegionOpacity
+RegionSetStore: get visibleEditableRegionsList: RegionStore[]
+RegionSetStore: getTempRegionId()
+RegionSetStore: isHoverImage: Boolean
+RegionSetStore: isLocked: boolean
+RegionSetStore: isRegionInMultiSelection(region: RegionStore | null | undefined): boolean
+RegionSetStore: migrateRegionsFromExistingSet(sourceRegionSet: RegionSetStore, spatialTransformAST: AST.Mapping, isForward: boolean = false)
+RegionSetStore: mode: RegionMode
+RegionSetStore: newRegionType: CARTA.RegionType
+RegionSetStore: regions: RegionStore[]
+RegionSetStore: replaceRegionId(previousRegionId: number, regionId: number)
+RegionSetStore: selectAdjacentRegionFromList(regions: RegionStore[], direction: 1 | -1, options: Pick<AdjacentRegionOptions, "wrap" | "range" | "includeCursor"> = {})
+RegionSetStore: selectAllRegions()
+RegionSetStore: selectNextRegion()
+RegionSetStore: selectPreviousRegion()
+RegionSetStore: selectRegionFromList(region: RegionStore, regions: RegionStore[], options: {toggle?: boolean; range?: boolean} = {})
+RegionSetStore: selectSingleRegion(region: RegionStore)
+RegionSetStore: selectedRegionIds: Set<number>
+RegionSetStore: setEditableRegionsOpacity(opacity: RegionOpacity)
+RegionSetStore: setFocusedRegion(region: RegionStore)
+RegionSetStore: setIsHover(isHover: boolean)
+RegionSetStore: setLocked(shouldLock?: boolean)
+RegionSetStore: setMode(mode)
+RegionSetStore: setNewRegionType(type: CARTA.RegionType)
+RegionSetStore: setSelectionByIds(ids: number[], focusRegionId?: number)
+RegionSetStore: toggleEditableRegionsLocked()
+RegionSetStore: toggleEditableRegionsVisibility()
+RegionSetStore: toggleMode()
+RegionSetStore: toggleRegionSelection(region: RegionStore)
+RegionSetStore: toggleSelectedRegionsLocked()
+RegionSetStore: toggleSelectedRegionsVisibility()
+RegionSetStore: translateRegionDrag(origin: RegionStore, delta: Point2D)
+RegionSetStore: updateCursorRegionPosition(pos: Point2D)
+RegionStore: activeFrame: FrameStore
+RegionStore: async endCreating()
+RegionStore: beginCreating()
+RegionStore: beginEditing()
+RegionStore: color: string
+RegionStore: controlPoints: Point2D[]
+RegionStore: coordinate: CoordinateMode
+RegionStore: dashLength: number
+RegionStore: deselectPoint()
+RegionStore: endEditing()
+RegionStore: fileId: number
+RegionStore: focusCenter()
+RegionStore: get boundingBox: Point2D
+RegionStore: get boundingBoxArea: number
+RegionStore: get canSelectPoint: boolean
+RegionStore: get center: Point2D
+RegionStore: get hasSelectedPoint: boolean
+RegionStore: get hasSelectedRotationPoint: boolean
+RegionStore: get isAnnotation: boolean
+RegionStore: get isClosedRegion: boolean
+RegionStore: get isCompassRegion: boolean
+RegionStore: get isLineLikeRegion: boolean
+RegionStore: get isPointSelectionSupported: boolean
+RegionStore: get isPolygonalRegion: boolean
+RegionStore: get isPreviewCut: boolean
+RegionStore: get isRotationSelectableLineLikeRegion: boolean
+RegionStore: get isSimpleShapeRegion: boolean
+RegionStore: get isTemporary: boolean
+RegionStore: get isValid: boolean
+RegionStore: get isVisible: boolean
+RegionStore: get nameString: string
+RegionStore: get regionProperties: string
+RegionStore: get rotationPointIndex: number
+RegionStore: get selectablePointCount: number
+RegionStore: get size: Point2D
+RegionStore: get visualOpacity: number
+RegionStore: get wcsSize: Point2D
+RegionStore: getRegionApproximation(astTransform: AST.Mapping): Point2D[]
+RegionStore: isCreating: boolean
+RegionStore: isEditing: boolean
+RegionStore: isLocked: boolean
+RegionStore: isSimplePolygon: boolean
+RegionStore: lineRegionSampleWidth: number
+RegionStore: lineWidth: number
+RegionStore: modifiedTimestamp: number
+RegionStore: moveSelectedPoint(deltaX: number, deltaY: number)
+RegionStore: name: string
+RegionStore: opacity: RegionOpacity
+RegionStore: regionId: number
+RegionStore: regionType: CARTA.RegionType
+RegionStore: removeControlPoint(index: number, shouldSkipUpdate = false, hasShapeChanged = true)
+RegionStore: removeSelectedPoint()
+RegionStore: rotateSelectedPoint(deltaDegrees: number)
+RegionStore: rotation: number
+RegionStore: selectNextPoint()
+RegionStore: selectPoint(index: number)
+RegionStore: selectPreviousPoint()
+RegionStore: selectedPointIndex: number
+RegionStore: setCenter(p: Point2D, shouldSkipUpdate = false)
+RegionStore: setColor(color: string)
+RegionStore: setControlPoint(index: number, p: Point2D, shouldSkipUpdate = false)
+RegionStore: setControlPoints(points: Point2D[], shouldSkipUpdate = false, hasShapeChanged = true)
+RegionStore: setCoordinate(coordinate: CoordinateMode)
+RegionStore: setDashLength(dashLength: number)
+RegionStore: setLineWidth(lineWidth: number)
+RegionStore: setLocked(isLocked: boolean)
+RegionStore: setName(name: string)
+RegionStore: setOpacity(opacity: RegionOpacity)
+RegionStore: setRegionId(id: number)
+RegionStore: setRotation(angle: number, shouldSkipUpdate = false)
+RegionStore: setSize(p: Point2D, shouldSkipUpdate = false)
+RegionStore: setVisible(isVisible: boolean)
+RegionStore: static AVAILABLE_ANNOTATION_TYPES = new Map<CARTA.RegionType, string>([ [CARTA.RegionType.ANNPOINT, "Point"], [CARTA
+RegionStore: static AVAILABLE_REGION_TYPES = new Map<CARTA.RegionType, string>([ [CARTA.RegionType.POINT, "Point"], [CARTA.Re
+RegionStore: static MAX_DASH_LENGTH = 50
+RegionStore: static MAX_LABEL_OFFSET = 50
+RegionStore: static MAX_LINE_WIDTH = 10
+RegionStore: static MIN_LABEL_OFFSET = -50
+RegionStore: static MIN_LINE_WIDTH = 0.5
+RegionStore: static TARGET_VERTEX_COUNT = 200
+RegionStore: static isRegionCustomIcon(regionType: CARTA.RegionType): boolean
+RegionStore: static isRegionDashLengthValid(regionDashLength: number): boolean
+RegionStore: static isRegionLineWidthValid(regionLineWidth: number): boolean
+RegionStore: static isRegionTypeValid(regionType: CARTA.RegionType): boolean
+RegionStore: static regionIconString(regionType: CARTA.RegionType): IconName | CustomIconName
+RegionStore: static regionTypeString(regionType: CARTA.RegionType): string
+RegionStore: toggleLock()
+RegionStore: toggleVisible()
+RegionStore: translate(delta: Point2D, shouldSkipUpdate = false)
+RegionWidgetStore: clearFrameEntry(fileId: number)
+RegionWidgetStore: clearRegionMap()
+RegionWidgetStore: fileId: number
+RegionWidgetStore: get effectiveFrame: FrameStore | null | undefined
+RegionWidgetStore: get effectiveRegion: RegionStore | undefined
+RegionWidgetStore: get effectiveRegionId: number | null
+RegionWidgetStore: get effectiveRegionInfo: string | undefined
+RegionWidgetStore: get frameOptions: OptionProps[]
+RegionWidgetStore: get isEffectiveFrameEqualToActiveFrame: boolean
+RegionWidgetStore: get isMatchingSelectedRegion: boolean
+RegionWidgetStore: regionIdMap: Map<number, number>
+RegionWidgetStore: setFileId(fileId: number)
+RegionWidgetStore: setRegionId(fileId: number, regionId: number)
+RegionWidgetStore: static calculateRequirementsArray(widgetsMap: Map<string, RegionWidgetStore>)
+RegionWidgetStore: type: RegionsType
+RenderConfigStore: alpha: number
+RenderConfigStore: bias: number
+RenderConfigStore: channelHistogram: CARTA.IHistogram
+RenderConfigStore: colorMapIndex: number
+RenderConfigStore: contrast: number
+RenderConfigStore: cubeHistogram: CARTA.IHistogram | null
+RenderConfigStore: cubeHistogramProgress: number
+RenderConfigStore: customColormapHexEnd: string
+RenderConfigStore: customColormapHexStart: string
+RenderConfigStore: gamma: number
+RenderConfigStore: get colorMap
+RenderConfigStore: get colorscaleArray
+RenderConfigStore: get contourHistogram
+RenderConfigStore: get customColorGradient
+RenderConfigStore: get histogram
+RenderConfigStore: get histogramMax
+RenderConfigStore: get histogramMin
+RenderConfigStore: get monoColormapHex
+RenderConfigStore: get scaleMaxVal
+RenderConfigStore: get scaleMinVal
+RenderConfigStore: get scalingName
+RenderConfigStore: get selectedPercentileVal
+RenderConfigStore: histChannel: number
+RenderConfigStore: isInverted: boolean
+RenderConfigStore: isUsingCubeHistogram: boolean
+RenderConfigStore: isUsingCubeHistogramContours: boolean
+RenderConfigStore: isVisible: boolean
+RenderConfigStore: previewHistogramMax: number | null
+RenderConfigStore: previewHistogramMin: number | null
+RenderConfigStore: resetBias()
+RenderConfigStore: resetContrast()
+RenderConfigStore: scaleMax: number[]
+RenderConfigStore: scaleMin: number[]
+RenderConfigStore: scaling: FrameScaling
+RenderConfigStore: selectedPercentile: number[]
+RenderConfigStore: setAlpha(alpha: number)
+RenderConfigStore: setBias(bias: number)
+RenderConfigStore: setColorMap(colormap: string)
+RenderConfigStore: setColorMapIndex(index: number)
+RenderConfigStore: setContrast(contrast: number)
+RenderConfigStore: setCustomHexEnd(colorHex: string)
+RenderConfigStore: setCustomHexStart(colorHex: string)
+RenderConfigStore: setCustomScale(minVal: number, maxVal: number)
+RenderConfigStore: setGamma(gamma: number)
+RenderConfigStore: setHistChannel(val: number)
+RenderConfigStore: setInverted(isInverted: boolean)
+RenderConfigStore: setPercentileRank(rank: number)
+RenderConfigStore: setPreviewHistogramMax(histogramMax: number | null)
+RenderConfigStore: setPreviewHistogramMin(histogramMin: number | null)
+RenderConfigStore: setScaling(newScaling: FrameScaling)
+RenderConfigStore: setStokesIndex(val: number)
+RenderConfigStore: setUseCubeHistogram(isUsingCubeHistogram: boolean)
+RenderConfigStore: setUseCubeHistogramContours(isUsingCubeHistogramContours: boolean)
+RenderConfigStore: setVisible(isVisible: boolean)
+RenderConfigStore: static ALPHA_MAX = 1000000
+RenderConfigStore: static ALPHA_MIN = 0.1
+RenderConfigStore: static BIAS_MAX = 1
+RenderConfigStore: static BIAS_MIN = -1
+RenderConfigStore: static COLOR_MAPS_CUSTOM = "custom"
+RenderConfigStore: static COLOR_MAPS_PANEL = "color_panel"
+RenderConfigStore: static CONTRAST_MAX = 2
+RenderConfigStore: static CONTRAST_MIN = 0
+RenderConfigStore: static CUSTOM_COLOR_MAP_INDEX = -1
+RenderConfigStore: static GAMMA_MAX = 2
+RenderConfigStore: static GAMMA_MIN = 0.1
+RenderConfigStore: static PERCENTILE_RANKS = [90, 95, 99, 99.5, 99.9, 99.95, 99.99, 100]
+RenderConfigStore: static SCALING_TYPES = new Map<FrameScaling, string>([ [FrameScaling.LINEAR, "Linear"], [FrameScaling.L
+RenderConfigStore: static isColormapValid(colormap: string): boolean
+RenderConfigStore: static isGammaValid(gamma: number): boolean
+RenderConfigStore: static isPercentileValid(percentile: number): boolean
+RenderConfigStore: static isScalingValid(scaling: FrameScaling): boolean
+RenderConfigStore: stokesIndex: number
+RenderConfigStore: toggleVisibility()
+RenderConfigStore: updateChannelHistogram(histogram: CARTA.IHistogram)
+RenderConfigStore: updateCubeHistogram(histogram: CARTA.IHistogram | null, progress: number)
+RenderConfigStore: updateFrom(other: RenderConfigStore)
+RenderConfigStore: updateFromWorkspace(config: WorkspaceRenderConfig)
+RenderConfigStore: updateSiblings()
+RenderConfigWidgetStore: clearXBounds()
+RenderConfigWidgetStore: clearXYBounds()
+RenderConfigWidgetStore: clearYBounds()
+RenderConfigWidgetStore: cursorX: number
+RenderConfigWidgetStore: get isAutoScaledX
+RenderConfigWidgetStore: get isAutoScaledY
+RenderConfigWidgetStore: init(widgetSettings): void
+RenderConfigWidgetStore: initXYBoundaries(minXVal: number, maxXVal: number, minYVal: number, maxYVal: number)
+RenderConfigWidgetStore: isLogScaleY: boolean
+RenderConfigWidgetStore: isMarkerTextVisible: boolean
+RenderConfigWidgetStore: isMeanRmsVisible: boolean
+RenderConfigWidgetStore: linePlotInitXYBoundaries: {minXVal: number; maxXVal: number; minYVal: number; maxYVal: number}
+RenderConfigWidgetStore: linePlotPointSize: number
+RenderConfigWidgetStore: lineWidth: number
+RenderConfigWidgetStore: maxX: number | undefined
+RenderConfigWidgetStore: maxY: number | undefined
+RenderConfigWidgetStore: minX: number | undefined
+RenderConfigWidgetStore: minY: number | undefined
+RenderConfigWidgetStore: plotType: PlotType
+RenderConfigWidgetStore: primaryLineColor: string
+RenderConfigWidgetStore: setCursor(cursorVal: number)
+RenderConfigWidgetStore: setLinePlotPointSize(val: number)
+RenderConfigWidgetStore: setLineWidth(val: number)
+RenderConfigWidgetStore: setLogScale(isLogScale: boolean)
+RenderConfigWidgetStore: setMarkerTextVisible(isMarkerTextVisible: boolean)
+RenderConfigWidgetStore: setMeanRmsVisible(isMeanRmsVisible: boolean)
+RenderConfigWidgetStore: setPlotType(val: PlotType)
+RenderConfigWidgetStore: setPrimaryLineColor(color: string)
+RenderConfigWidgetStore: setXBounds(minVal: number, maxVal: number)
+RenderConfigWidgetStore: setXYBounds(minX: number, maxX: number, minY: number, maxY: number)
+RenderConfigWidgetStore: setYBounds(minVal: number, maxVal: number)
+RenderConfigWidgetStore: toConfig()
+RestFreqStore: customRestFreq: Freq
+RestFreqStore: get defaultInfo: string | undefined
+RestFreqStore: get isInvalidInput: boolean
+RestFreqStore: get isResetDisabled: boolean
+RestFreqStore: get restFreqInHz: number | undefined
+RestFreqStore: headerRestFreq: Freq
+RestFreqStore: restoreDefaults()
+RestFreqStore: setCustomUnit(val: FrequencyUnit)
+RestFreqStore: setCustomVal(val: number)
+RulerAnnotationStore: auxiliaryLineDashLength: number
+RulerAnnotationStore: decimals: number
+RulerAnnotationStore: font: Font
+RulerAnnotationStore: fontSize: number
+RulerAnnotationStore: fontStyle: FontStyle
+RulerAnnotationStore: getAnnotationStyles()
+RulerAnnotationStore: getAnnotationStylesForExport()
+RulerAnnotationStore: getCurveApproximation(wcsInfo: AST.FrameSet, mapping?: AST.Mapping): {xApproximatePoints: number[]; yApproximatePoints: number[]; hypotenuseApproximatePoints: number[]; corner: Point2D}
+RulerAnnotationStore: initializeStyles(annotationStyles: { fontSize: number; fontStyle: FontStyle; font: Font; auxiliaryLineVisible: boolean; auxiliaryLineDashLength: number; auxiliaryTextVisible: boolean; textOffset: Point2D; xTextOffset: Point2D; yTextOffset: Point2D; })
+RulerAnnotationStore: isAuxiliaryLineVisible: boolean
+RulerAnnotationStore: isAuxiliaryTextVisible: boolean
+RulerAnnotationStore: setAuxiliaryLineDashLength(length: number)
+RulerAnnotationStore: setAuxiliaryLineVisible(isVisible: boolean)
+RulerAnnotationStore: setAuxiliaryTextVisible(isVisible: boolean)
+RulerAnnotationStore: setDecimals(decimals: number)
+RulerAnnotationStore: setFont(font: Font)
+RulerAnnotationStore: setFontSize(fontSize: number)
+RulerAnnotationStore: setFontStyle(fontStyle: string)
+RulerAnnotationStore: setTextOffset(offset: number, isX: boolean)
+RulerAnnotationStore: setXTextOffset(offset: number, isX: boolean)
+RulerAnnotationStore: setYTextOffset(offset: number, isX: boolean)
+RulerAnnotationStore: textOffset: Point2D
+RulerAnnotationStore: xTextOffset: Point2D
+RulerAnnotationStore: yTextOffset: Point2D
+SnippetStore: activeSnippet: Snippet
+SnippetStore: activeSnippetName: string | undefined
+SnippetStore: async deleteSnippet(name: string, isSilent: boolean = false)
+SnippetStore: async executeCurrentSnippet()
+SnippetStore: async fetchSnippets()
+SnippetStore: async saveSnippet(name: string, snippet: Snippet, isSilent: boolean = false)
+SnippetStore: clearActiveSnippet()
+SnippetStore: get isInputValid
+SnippetStore: get numSavedSnippets: number
+SnippetStore: isExecuting: boolean
+SnippetStore: setActiveSnippet(snippet: Snippet, name: string | undefined)
+SnippetStore: setDefaultSnippets()
+SnippetStore: setSnippetString(val: string)
+SnippetStore: snippetExists(name: string): boolean
+SnippetStore: snippets: Map<string, Snippet>
+SnippetStore: static TOASTER_TIMEOUT = 1500
+SnippetStore: static get Instance
+SpatialProfileStore: channel: number | null | undefined
+SpatialProfileStore: fileId: number
+SpatialProfileStore: getProfile(coordinate: Coordinate): ProcessedSpatialProfile | undefined
+SpatialProfileStore: profiles: Map<Coordinate, ProcessedSpatialProfile>
+SpatialProfileStore: regionId: number
+SpatialProfileStore: setProfile(coordinate: Coordinate, profile: ProcessedSpatialProfile)
+SpatialProfileStore: setProfiles(profiles: Map<Coordinate, ProcessedSpatialProfile>)
+SpatialProfileStore: updateFromStream(spatialProfileData: CARTA.ISpatialProfileData)
+SpatialProfileStore: value: number | null | undefined
+SpatialProfileStore: x: number | null | undefined
+SpatialProfileStore: y: number | null | undefined
+SpatialProfileWidgetStore: clearXBounds()
+SpatialProfileWidgetStore: clearXYBounds()
+SpatialProfileWidgetStore: clearYBounds()
+SpatialProfileWidgetStore: coordinate: string
+SpatialProfileWidgetStore: cursorX: number
+SpatialProfileWidgetStore: dispose()
+SpatialProfileWidgetStore: get effectivePolarization: Polarizations | undefined
+SpatialProfileWidgetStore: get fullCoordinate: string
+SpatialProfileWidgetStore: get isAutoScaledX
+SpatialProfileWidgetStore: get isAutoScaledY
+SpatialProfileWidgetStore: get isLineOrPolyline: boolean
+SpatialProfileWidgetStore: get isXProfile: boolean
+SpatialProfileWidgetStore: get stokesOptions: LineOption[]
+SpatialProfileWidgetStore: init(widgetSettings): void
+SpatialProfileWidgetStore: initXYBoundaries(minXVal: number, maxXVal: number, minYVal: number, maxYVal: number)
+SpatialProfileWidgetStore: isMarkerTextVisible: boolean
+SpatialProfileWidgetStore: isMeanRmsVisible: boolean
+SpatialProfileWidgetStore: isMouseMoveIntoLinePlots: boolean
+SpatialProfileWidgetStore: isWcsAxisVisible: boolean
+SpatialProfileWidgetStore: linePlotInitXYBoundaries: {minXVal: number; maxXVal: number; minYVal: number; maxYVal: number}
+SpatialProfileWidgetStore: linePlotPointSize: number
+SpatialProfileWidgetStore: lineWidth: number
+SpatialProfileWidgetStore: maxX: number | undefined
+SpatialProfileWidgetStore: maxY: number | undefined
+SpatialProfileWidgetStore: minX: number | undefined
+SpatialProfileWidgetStore: minY: number | undefined
+SpatialProfileWidgetStore: plotType: PlotType
+SpatialProfileWidgetStore: primaryLineColor: string
+SpatialProfileWidgetStore: selectedStokes: string
+SpatialProfileWidgetStore: setCoordinate(coordinate: string)
+SpatialProfileWidgetStore: setCursor(cursorVal: number)
+SpatialProfileWidgetStore: setLinePlotPointSize(val: number)
+SpatialProfileWidgetStore: setLineRegionSampleWidth(val: number)
+SpatialProfileWidgetStore: setLineWidth(val: number)
+SpatialProfileWidgetStore: setMarkerTextVisible(isMarkerTextVisible: boolean)
+SpatialProfileWidgetStore: setMeanRmsVisible(isMeanRmsVisible: boolean)
+SpatialProfileWidgetStore: setMouseMoveIntoLinePlots(isMouseMoveIntoLinePlots: boolean)
+SpatialProfileWidgetStore: setPlotType(val: PlotType)
+SpatialProfileWidgetStore: setPrimaryLineColor(color: string)
+SpatialProfileWidgetStore: setRegionId(fileId: number, regionId: number)
+SpatialProfileWidgetStore: setSelectedStokes(stokes: string)
+SpatialProfileWidgetStore: setSettingsTabId(val: SpatialProfilerSettingsTabs)
+SpatialProfileWidgetStore: setWcsAxisVisible(isWcsAxisVisible: boolean)
+SpatialProfileWidgetStore: setXBounds(minVal: number, maxVal: number)
+SpatialProfileWidgetStore: setXYBounds(minX: number, maxX: number, minY: number, maxY: number)
+SpatialProfileWidgetStore: setYBounds(minVal: number, maxVal: number)
+SpatialProfileWidgetStore: settingsTabId: SpatialProfilerSettingsTabs
+SpatialProfileWidgetStore: smoothingStore: ProfileSmoothingStore
+SpatialProfileWidgetStore: static calculateRequirementsMap(widgetsMap: Map<string, SpatialProfileWidgetStore>)
+SpatialProfileWidgetStore: static diffSpatialRequirements(originalRequirements: Map<number, Map<number, CARTA.SetSpatialRequirements>>, updatedRequirements: Map<number, Map<number, CARTA.SetSpatialRequirements>>)
+SpatialProfileWidgetStore: toConfig()
+SpectralLineQueryWidgetStore: columnHeaders: Array<CARTA.ICatalogHeader>
+SpectralLineQueryWidgetStore: controlHeader: Map<string, ControlHeader>
+SpectralLineQueryWidgetStore: dispose()
+SpectralLineQueryWidgetStore: filter()
+SpectralLineQueryWidgetStore: filterResult: Map<number, ProcessedColumnData>
+SpectralLineQueryWidgetStore: filteredRowIndexes: Array<number>
+SpectralLineQueryWidgetStore: get displayedColumnHeaders: Array<CARTA.ICatalogHeader>
+SpectralLineQueryWidgetStore: get filters: string[]
+SpectralLineQueryWidgetStore: get fullRowIndexes: Array<number>
+SpectralLineQueryWidgetStore: get hasFilter: boolean
+SpectralLineQueryWidgetStore: get numSelectedLines: number
+SpectralLineQueryWidgetStore: get numVisibleRows: number
+SpectralLineQueryWidgetStore: get redshiftFactor
+SpectralLineQueryWidgetStore: get resultTableColumnWidths: (number | null | undefined)[]
+SpectralLineQueryWidgetStore: get resultTableInfo: string
+SpectralLineQueryWidgetStore: getSelectedLines(): SpectralLine[]
+SpectralLineQueryWidgetStore: initSortedIndexMap()
+SpectralLineQueryWidgetStore: intensityLimitValue: number
+SpectralLineQueryWidgetStore: isIntensityLimitEnabled: boolean
+SpectralLineQueryWidgetStore: isQuerying: boolean
+SpectralLineQueryWidgetStore: numDataRows: number
+SpectralLineQueryWidgetStore: query = flow(function* (this: SpectralLineQueryWidgetStore) { let valueMin = 0; let valu
+SpectralLineQueryWidgetStore: queryRange: NumberRange
+SpectralLineQueryWidgetStore: queryRangeByCenter: NumberRange
+SpectralLineQueryWidgetStore: queryRangeType: SpectralLineQueryRangeType
+SpectralLineQueryWidgetStore: queryResultTableRef: Table2 | undefined
+SpectralLineQueryWidgetStore: queryUnit: SpectralLineQueryUnit
+SpectralLineQueryWidgetStore: redshiftInput: number
+SpectralLineQueryWidgetStore: redshiftType: RedshiftType
+SpectralLineQueryWidgetStore: resetFilter()
+SpectralLineQueryWidgetStore: selectSingleLine(rowIndex: number)
+SpectralLineQueryWidgetStore: selectedSpectralProfilerID: string | undefined
+SpectralLineQueryWidgetStore: setColumnFilter(filterInput: string, columnName: string)
+SpectralLineQueryWidgetStore: setHeaderDisplay(isDisplayed: boolean, columnName: string)
+SpectralLineQueryWidgetStore: setIntensityLimitValue(intensityLimitValue: number)
+SpectralLineQueryWidgetStore: setQueryRange(queryRange: NumberRange)
+SpectralLineQueryWidgetStore: setQueryRangeByCenter(queryRange: NumberRange)
+SpectralLineQueryWidgetStore: setQueryRangeType(queryRangeType: SpectralLineQueryRangeType)
+SpectralLineQueryWidgetStore: setQueryResultTableRef(ref: Table2)
+SpectralLineQueryWidgetStore: setQueryUnit(queryUnit: SpectralLineQueryUnit)
+SpectralLineQueryWidgetStore: setRedshiftInput(input: number)
+SpectralLineQueryWidgetStore: setRedshiftType(redshiftType: RedshiftType)
+SpectralLineQueryWidgetStore: setResultTableColumnWidth(width: number, columnName: string)
+SpectralLineQueryWidgetStore: setSelectedSpectralProfiler(widgetID: string)
+SpectralLineQueryWidgetStore: setSortingInfo(columnName: string, sortingType: CARTA.SortingType | null)
+SpectralLineQueryWidgetStore: sortedIndexMap: Array<number>
+SpectralLineQueryWidgetStore: sortingInfo: {columnName: string | null; sortingType: CARTA.SortingType | null}
+SpectralLineQueryWidgetStore: toggleIntensityLimit()
+SpectralLineQueryWidgetStore: updateSortedIndexMap()
+SpectralProfileSelectionStore: activeProfileCategory: MultiProfileCategory
+SpectralProfileSelectionStore: dispose()
+SpectralProfileSelectionStore: get coordinateOptions: LineOption[]
+SpectralProfileSelectionStore: get effectiveRegionId: number | null
+SpectralProfileSelectionStore: get frameOptions: LineOption[]
+SpectralProfileSelectionStore: get isCoordinatesIncludingNonIntensityUnit: boolean
+SpectralProfileSelectionStore: get isCoordinatesPFtotalPFlinearOnly: boolean
+SpectralProfileSelectionStore: get isCoordinatesPangleOnly: boolean
+SpectralProfileSelectionStore: get isSameCoordinatesUnit: boolean
+SpectralProfileSelectionStore: get isSameStatsTypeUnit: boolean
+SpectralProfileSelectionStore: get isSelectingActiveFrame: boolean
+SpectralProfileSelectionStore: get isSelectingActiveRegion: boolean
+SpectralProfileSelectionStore: get isShowingProfilesOfMultiImages: boolean
+SpectralProfileSelectionStore: get isSingleProfileMode: boolean
+SpectralProfileSelectionStore: get isStatsTypeFluxDensityOnly: boolean
+SpectralProfileSelectionStore: get isStatsTypeSelectionAvailable: boolean
+SpectralProfileSelectionStore: get isStatsTypeSumSqOnly: boolean
+SpectralProfileSelectionStore: get profileOptions: LineOption[] | undefined
+SpectralProfileSelectionStore: get profileOrderedKeys: LineKey[] | undefined
+SpectralProfileSelectionStore: get profiles: Profile[]
+SpectralProfileSelectionStore: get profilesPlotName: {image: string; plot: string}
+SpectralProfileSelectionStore: get regionOptions: LineOption[]
+SpectralProfileSelectionStore: get selectedFrame: FrameStore | null | undefined
+SpectralProfileSelectionStore: get selectedFrameFileId: number | undefined
+SpectralProfileSelectionStore: get selectedFrameWidgetFileId: number
+SpectralProfileSelectionStore: get statsTypeOptions: LineOption[]
+SpectralProfileSelectionStore: getFormattedSpectralConfigs(): SpectralConfig[]
+SpectralProfileSelectionStore: removeSelectedFileMultiMode(fileId: number)
+SpectralProfileSelectionStore: removeSelectedRegionMultiMode(regionId: number)
+SpectralProfileSelectionStore: selectCoordinateMultiMode(coordinate: string)
+SpectralProfileSelectionStore: selectCoordinateSingleMode(coordinate: string)
+SpectralProfileSelectionStore: selectFrame(fileId: number)
+SpectralProfileSelectionStore: selectFrameMultiMode(fileId: number)
+SpectralProfileSelectionStore: selectRegionMultiMode(regionId: number)
+SpectralProfileSelectionStore: selectRegionSingleMode(regionId: number)
+SpectralProfileSelectionStore: selectStatMultiMode(statsType: CARTA.StatsType)
+SpectralProfileSelectionStore: selectStatSingleMode(statsType: CARTA.StatsType)
+SpectralProfileSelectionStore: selectedCoordinates: string[]
+SpectralProfileSelectionStore: selectedFileIds: number[]
+SpectralProfileSelectionStore: selectedRegionIds: number[]
+SpectralProfileSelectionStore: selectedStatsTypes: CARTA.StatsType[]
+SpectralProfileSelectionStore: setActiveProfileCategory(profileCategory: MultiProfileCategory)
+SpectralProfileStore: fileId: number
+SpectralProfileStore: getProfile(coordinate: Coordinate, statsType: CARTA.StatsType): ProcessedSpectralProfile | null | undefined
+SpectralProfileStore: profiles: Map<Coordinate, ObservableMap<CARTA.StatsType, ProcessedSpectralProfile>>
+SpectralProfileStore: regionId: number
+SpectralProfileStore: resetProfilesProgress()
+SpectralProfileStore: setProfile(profile: ProcessedSpectralProfile)
+SpectralProfileWidgetStore: addSpectralLines(spectralLines: SpectralLine[])
+SpectralProfileWidgetStore: channel: number
+SpectralProfileWidgetStore: channelValueRange: NumberRange
+SpectralProfileWidgetStore: clearMomentRangeSelectingMode()
+SpectralProfileWidgetStore: clearProfileColors()
+SpectralProfileWidgetStore: clearSelectedMoments()
+SpectralProfileWidgetStore: clearSpectralLines()
+SpectralProfileWidgetStore: clearXBounds()
+SpectralProfileWidgetStore: clearXYBounds()
+SpectralProfileWidgetStore: clearYBounds()
+SpectralProfileWidgetStore: cursorX: number
+SpectralProfileWidgetStore: deselectMoment(deselected: CARTA.Moment)
+SpectralProfileWidgetStore: dispose()
+SpectralProfileWidgetStore: fittingStore: ProfileFittingStore
+SpectralProfileWidgetStore: get intensityOptions: string[]
+SpectralProfileWidgetStore: get isAutoScaledX
+SpectralProfileWidgetStore: get isAutoScaledY
+SpectralProfileWidgetStore: get isIntensityConvertible: boolean
+SpectralProfileWidgetStore: get isMomentRegionValid: boolean
+SpectralProfileWidgetStore: get isSelectingMomentChannelRange
+SpectralProfileWidgetStore: get isSelectingMomentMaskRange
+SpectralProfileWidgetStore: get momentRegionInfo: string | undefined
+SpectralProfileWidgetStore: get momentRegionOptions: OptionProps[]
+SpectralProfileWidgetStore: get plotData: MultiPlotData | null
+SpectralProfileWidgetStore: get profileNum: number
+SpectralProfileWidgetStore: get selectedRange: {isHorizontal: boolean; center: number; width: number} | null
+SpectralProfileWidgetStore: get transformedSpectralLines: SpectralLine[]
+SpectralProfileWidgetStore: get yUnit: string | undefined
+SpectralProfileWidgetStore: getProfileColor(lineKey: LineKey): string | undefined
+SpectralProfileWidgetStore: init(widgetSettings): void
+SpectralProfileWidgetStore: initXYBoundaries(minXVal: number | undefined, maxXVal: number | undefined, minYVal: number | undefined, maxYVal: number | undefined)
+SpectralProfileWidgetStore: intensityUnit: string | undefined
+SpectralProfileWidgetStore: isHighlighted: boolean
+SpectralProfileWidgetStore: isMarkerTextVisible: boolean
+SpectralProfileWidgetStore: isMeanRmsVisible: boolean
+SpectralProfileWidgetStore: isMomentSelected(momentType: CARTA.Moment): boolean
+SpectralProfileWidgetStore: isMouseMoveIntoLinePlots: boolean
+SpectralProfileWidgetStore: isSecondaryAxisCursorInfoVisible: boolean
+SpectralProfileWidgetStore: isStreamingData: boolean
+SpectralProfileWidgetStore: lineColorMap: Map<LineKey, string>
+SpectralProfileWidgetStore: linePlotInitXYBoundaries: {minXVal: number | undefined; maxXVal: number | undefined; minYVal: number | undefined; maxYVal: number | undefined}
+SpectralProfileWidgetStore: linePlotPointSize: number
+SpectralProfileWidgetStore: lineWidth: number
+SpectralProfileWidgetStore: maskRange: NumberRange
+SpectralProfileWidgetStore: maxX: number | undefined
+SpectralProfileWidgetStore: maxY: number | undefined
+SpectralProfileWidgetStore: minX: number | undefined
+SpectralProfileWidgetStore: minY: number | undefined
+SpectralProfileWidgetStore: momentMask: CARTA.MomentMask
+SpectralProfileWidgetStore: momentRegionId: number
+SpectralProfileWidgetStore: plotType: PlotType
+SpectralProfileWidgetStore: primaryLineColor: string
+SpectralProfileWidgetStore: profileSelectionStore: SpectralProfileSelectionStore
+SpectralProfileWidgetStore: removeMomentByIndex(removeIndex: number)
+SpectralProfileWidgetStore: removeProfileColor(lineKey: LineKey)
+SpectralProfileWidgetStore: requestMoment()
+SpectralProfileWidgetStore: requestingMomentCancelled()
+SpectralProfileWidgetStore: selectFrame(fileId: number)
+SpectralProfileWidgetStore: selectMoment(selected: CARTA.Moment)
+SpectralProfileWidgetStore: selectMomentRegion(regionId: number)
+SpectralProfileWidgetStore: selectedMoments: CARTA.Moment[]
+SpectralProfileWidgetStore: selectingMode: MomentSelectingMode
+SpectralProfileWidgetStore: setChannel(channel: number)
+SpectralProfileWidgetStore: setCursor(cursorVal: number)
+SpectralProfileWidgetStore: setHighlighted(isHighlighted: boolean)
+SpectralProfileWidgetStore: setKeep(shouldKeep: boolean)
+SpectralProfileWidgetStore: setLinePlotPointSize(val: number)
+SpectralProfileWidgetStore: setLineWidth(val: number)
+SpectralProfileWidgetStore: setMarkerTextVisible(isMarkerTextVisible: boolean)
+SpectralProfileWidgetStore: setMeanRmsVisible(isMeanRmsVisible: boolean)
+SpectralProfileWidgetStore: setMomentMask(momentMask: CARTA.MomentMask)
+SpectralProfileWidgetStore: setMomentRangeSelectingMode(mode: MomentSelectingMode)
+SpectralProfileWidgetStore: setMouseMoveIntoLinePlots(isMouseMoveIntoLinePlots: boolean)
+SpectralProfileWidgetStore: setMultiProfileIntensityUnit(intensityUnitStr: string | undefined)
+SpectralProfileWidgetStore: setPlotType(val: PlotType)
+SpectralProfileWidgetStore: setProfileColor(lineKey: LineKey, color: string)
+SpectralProfileWidgetStore: setRegionId(fileId: number, regionId: number)
+SpectralProfileWidgetStore: setSecondaryAxisCursorInfoVisible(isSecondaryAxisCursorInfoVisible: boolean)
+SpectralProfileWidgetStore: setSelectedChannelRange(min: number, max: number)
+SpectralProfileWidgetStore: setSelectedMaskRange(min: number, max: number)
+SpectralProfileWidgetStore: setSettingsTabId(tabId: SpectralProfilerSettingsTabs)
+SpectralProfileWidgetStore: setSpectralCoordinate(coordStr: string)
+SpectralProfileWidgetStore: setSpectralCoordinateSecondary(coordStr: string)
+SpectralProfileWidgetStore: setSpectralSystem(specsys: SpectralSystem)
+SpectralProfileWidgetStore: setXBounds(minVal: number, maxVal: number)
+SpectralProfileWidgetStore: setXYBounds(minX: number, maxX: number, minY: number, maxY: number)
+SpectralProfileWidgetStore: setYBounds(minVal: number, maxVal: number)
+SpectralProfileWidgetStore: settingsTabId: SpectralProfilerSettingsTabs
+SpectralProfileWidgetStore: shouldKeep: boolean
+SpectralProfileWidgetStore: smoothingStore: ProfileSmoothingStore
+SpectralProfileWidgetStore: static PRIMARY_LINE_KEY = "Primary"
+SpectralProfileWidgetStore: static calculateRequirementsMap(widgetsMap: Map<string, SpectralProfileWidgetStore>)
+SpectralProfileWidgetStore: static diffSpectralRequirements(originalRequirements: Map<number, Map<number, CARTA.SetSpectralRequirements>>, updatedRequirements: Map<number, Map<number, CARTA.SetSpectralRequirements>>)
+SpectralProfileWidgetStore: toConfig()
+SpectralProfileWidgetStore: updateStreamingDataStatus(isStreamingData: boolean)
+StatsWidgetStore: coordinate: string
+StatsWidgetStore: get effectivePolarization: Polarizations | undefined
+StatsWidgetStore: setCoordinate(coordinate: string)
+StatsWidgetStore: static calculateRequirementsMap(widgetsMap: Map<string, StatsWidgetStore>)
+StatsWidgetStore: static diffStatsRequirements(originalRequirements: Map<number, Map<number, CARTA.SetStatsRequirements>>, updatedRequirements: Map<number, Map<number, CARTA.SetStatsRequirements>>)
+StokesAnalysisWidgetStore: areAxesEqual: boolean
+StokesAnalysisWidgetStore: channel: number
+StokesAnalysisWidgetStore: clearLinePlotsXYBounds()
+StokesAnalysisWidgetStore: clearPolIntensityYBounds()
+StokesAnalysisWidgetStore: clearScatterPlotXYBounds()
+StokesAnalysisWidgetStore: clearSharedXBounds()
+StokesAnalysisWidgetStore: clearXYBounds()
+StokesAnalysisWidgetStore: colorMap: string
+StokesAnalysisWidgetStore: colorPixel: {color: Uint8ClampedArray; size: number}
+StokesAnalysisWidgetStore: get isLinePlotsAutoScaledX
+StokesAnalysisWidgetStore: get isPolAngleAutoScaledY
+StokesAnalysisWidgetStore: get isPolIntensityAutoScaledY
+StokesAnalysisWidgetStore: get isQULinePlotAutoScaledY
+StokesAnalysisWidgetStore: get referenceAxesColor
+StokesAnalysisWidgetStore: init(widgetSettings): void
+StokesAnalysisWidgetStore: isFractionalPolVisible: boolean
+StokesAnalysisWidgetStore: isInvertedColorMap: boolean
+StokesAnalysisWidgetStore: isMouseMoveIntoLinePlots: boolean
+StokesAnalysisWidgetStore: isMouseMoveIntoScatterPlots: boolean
+StokesAnalysisWidgetStore: linePlotPointSize: number
+StokesAnalysisWidgetStore: linePlotcursorX: number
+StokesAnalysisWidgetStore: lineWidth: number
+StokesAnalysisWidgetStore: plotType: PlotType
+StokesAnalysisWidgetStore: pointTransparency: number
+StokesAnalysisWidgetStore: polAngleMaxY: number | undefined
+StokesAnalysisWidgetStore: polAngleMinY: number | undefined
+StokesAnalysisWidgetStore: polIntensityMaxY: number | undefined
+StokesAnalysisWidgetStore: polIntensityMinY: number | undefined
+StokesAnalysisWidgetStore: primaryLineColor: string
+StokesAnalysisWidgetStore: quMaxY: number | undefined
+StokesAnalysisWidgetStore: quMinY: number | undefined
+StokesAnalysisWidgetStore: quScatterEqualXmax: number | undefined
+StokesAnalysisWidgetStore: quScatterEqualXmin: number | undefined
+StokesAnalysisWidgetStore: quScatterEqualYmax: number | undefined
+StokesAnalysisWidgetStore: quScatterEqualYmin: number | undefined
+StokesAnalysisWidgetStore: quScatterMaxX: number | undefined
+StokesAnalysisWidgetStore: quScatterMaxY: number | undefined
+StokesAnalysisWidgetStore: quScatterMinX: number | undefined
+StokesAnalysisWidgetStore: quScatterMinY: number | undefined
+StokesAnalysisWidgetStore: referenceAxesThickness: number
+StokesAnalysisWidgetStore: scatterChartArea: ChartArea
+StokesAnalysisWidgetStore: scatterOutRangePointsZIndex: Array<number>
+StokesAnalysisWidgetStore: scatterPlotCursorX: number
+StokesAnalysisWidgetStore: scatterPlotCursorY: number
+StokesAnalysisWidgetStore: scatterPlotPointSize: number
+StokesAnalysisWidgetStore: secondaryLineColor: string
+StokesAnalysisWidgetStore: setChannel(channel: number)
+StokesAnalysisWidgetStore: setColormap(colormap: string)
+StokesAnalysisWidgetStore: setEqualAxesValue(hasEqualAxes: boolean)
+StokesAnalysisWidgetStore: setFractionalPolVisible(isFractionalPolVisible: boolean)
+StokesAnalysisWidgetStore: setInvertedColorMap(isInvertedColorMap: boolean)
+StokesAnalysisWidgetStore: setLinePlotPointSize(val: number)
+StokesAnalysisWidgetStore: setLineWidth(val: number)
+StokesAnalysisWidgetStore: setMouseMoveIntoLinePlots(isMouseMoveIntoLinePlots: boolean)
+StokesAnalysisWidgetStore: setMouseMoveIntoScatterPlots(isMouseMoveIntoScatterPlots: boolean)
+StokesAnalysisWidgetStore: setPlotType(val: PlotType)
+StokesAnalysisWidgetStore: setPointTransparency(val: number)
+StokesAnalysisWidgetStore: setPolAngleXYBounds(minX: number, maxX: number, minY: number, maxY: number)
+StokesAnalysisWidgetStore: setPolAngleYBounds(minVal: number, maxVal: number)
+StokesAnalysisWidgetStore: setPolIntensityXYBounds(minX: number, maxX: number, minY: number, maxY: number)
+StokesAnalysisWidgetStore: setPolIntensityYBounds(minVal: number, maxVal: number)
+StokesAnalysisWidgetStore: setPrimaryLineColor(color: string)
+StokesAnalysisWidgetStore: setQULinePlotYBounds(minVal: number, maxVal: number)
+StokesAnalysisWidgetStore: setQULinePlotsXYBounds(minX: number, maxX: number, minY: number, maxY: number)
+StokesAnalysisWidgetStore: setQUScatterPlotEqualXYBounds(xMin: number, xMax: number, yMin: number, yMax: number)
+StokesAnalysisWidgetStore: setQUScatterPlotXBounds(minVal: number, maxVal: number)
+StokesAnalysisWidgetStore: setQUScatterPlotXYBounds(minX: number, maxX: number, minY: number, maxY: number)
+StokesAnalysisWidgetStore: setQUScatterPlotYBounds(minVal: number, maxVal: number)
+StokesAnalysisWidgetStore: setRegionId(fileId: number, regionId: number)
+StokesAnalysisWidgetStore: setScatterChartAres(chartArea: ChartArea)
+StokesAnalysisWidgetStore: setScatterPlotCursor(cursorVal: {x: number; y: number})
+StokesAnalysisWidgetStore: setScatterPlotPointSize(val: number)
+StokesAnalysisWidgetStore: setSecondaryLineColor(color: string)
+StokesAnalysisWidgetStore: setSettingsTabId(tabId: StokesAnalysisSettingsTabs)
+StokesAnalysisWidgetStore: setSharedXBounds(minVal: number, maxVal: number)
+StokesAnalysisWidgetStore: setShowReferenceAxes(shouldShowReferenceAxes: boolean)
+StokesAnalysisWidgetStore: setSpectralCoordinate(coordStr: string)
+StokesAnalysisWidgetStore: setSpectralSystem(specsys: SpectralSystem)
+StokesAnalysisWidgetStore: setStatsType(statsType: CARTA.StatsType)
+StokesAnalysisWidgetStore: setlinePlotCursorX(cursorVal: number)
+StokesAnalysisWidgetStore: settingsTabId: StokesAnalysisSettingsTabs
+StokesAnalysisWidgetStore: sharedMaxX: number | undefined
+StokesAnalysisWidgetStore: sharedMinX: number | undefined
+StokesAnalysisWidgetStore: shouldShowReferenceAxes: boolean
+StokesAnalysisWidgetStore: smoothingStore: ProfileSmoothingStore
+StokesAnalysisWidgetStore: static addToRequirementsMap(updatedRequirements: Map<number, Map<number, CARTA.SetSpectralRequirements>>, widgetsMap: Map<string, StokesAnalysisWidgetStore>): Map<number, Map<number, CARTA.SetSpectralRequirements>>
+StokesAnalysisWidgetStore: statsType: CARTA.StatsType
+StokesAnalysisWidgetStore: toConfig()
+TextAnnotationStore: font: Font
+TextAnnotationStore: fontSize: number
+TextAnnotationStore: fontStyle: FontStyle
+TextAnnotationStore: getAnnotationStyles()
+TextAnnotationStore: getAnnotationStylesForExport()
+TextAnnotationStore: initializeStyles(annotationStyles: {textLabel0: string; fontSize: number; fontStyle: FontStyle; font: Font; textPosition: CARTA.TextAnnotationPosition})
+TextAnnotationStore: position: CARTA.TextAnnotationPosition
+TextAnnotationStore: setFont(font: Font)
+TextAnnotationStore: setFontSize(fontSize: number)
+TextAnnotationStore: setFontStyle(fontStyle: string)
+TextAnnotationStore: setPosition(position: CARTA.TextAnnotationPosition)
+TextAnnotationStore: setText(text: string)
+TextAnnotationStore: text: string
+VectorAnnotationStore: getAnnotationStyles()
+VectorAnnotationStore: initializeStyles(annotationStyles: {pointerWidth: number; pointerLength: number})
+VectorAnnotationStore: pointerLength: number
+VectorAnnotationStore: pointerWidth: number
+VectorAnnotationStore: setPointerLength(pointerLength: number)
+VectorAnnotationStore: setPointerWidth(pointerWidth: number)
+VectorOverlayConfigStore: angularSource: VectorOverlaySource
+VectorOverlayConfigStore: color: RGBColor
+VectorOverlayConfigStore: colormap: string
+VectorOverlayConfigStore: colormapBias: number
+VectorOverlayConfigStore: colormapContrast: number
+VectorOverlayConfigStore: intensityMax: number | undefined
+VectorOverlayConfigStore: intensityMin: number | undefined
+VectorOverlayConfigStore: intensitySource: VectorOverlaySource
+VectorOverlayConfigStore: isColormapEnabled: boolean
+VectorOverlayConfigStore: isDebiasing: boolean
+VectorOverlayConfigStore: isEnabled: boolean
+VectorOverlayConfigStore: isFractionalIntensity: boolean
+VectorOverlayConfigStore: isThresholdEnabled: boolean
+VectorOverlayConfigStore: isVisible: boolean
+VectorOverlayConfigStore: lengthMax: number
+VectorOverlayConfigStore: lengthMin: number
+VectorOverlayConfigStore: pixelAveraging: number
+VectorOverlayConfigStore: qError: number
+VectorOverlayConfigStore: rotationOffset: number
+VectorOverlayConfigStore: setColor(color: tinycolor.ColorInput)
+VectorOverlayConfigStore: setColormap(colormap: string)
+VectorOverlayConfigStore: setColormapBias(val: number)
+VectorOverlayConfigStore: setColormapContrast(val: number)
+VectorOverlayConfigStore: setColormapEnabled(isColormapEnabled: boolean)
+VectorOverlayConfigStore: setEnabled(isEnabled: boolean)
+VectorOverlayConfigStore: setIntensityRange(min: number | undefined, max: number | undefined)
+VectorOverlayConfigStore: setLengthRange(min: number, max: number)
+VectorOverlayConfigStore: setRotationOffset(val: number)
+VectorOverlayConfigStore: setThickness(val: number)
+VectorOverlayConfigStore: setThresholdEnabled(isThresholdEnabled: boolean)
+VectorOverlayConfigStore: setThresholdOption(val: CARTA.PolarizationType.I | CARTA.PolarizationType.Plinear)
+VectorOverlayConfigStore: setVectorOverlayConfiguration(angularSource: VectorOverlaySource, intensitySource: VectorOverlaySource, pixelAveraging: number, isFractionalIntensity: boolean, isThresholdEnabled: boolean, threshold: number, isDebiasing: boolean, qError: number, uError: number, thresholdOption: CARTA.PolarizationType.I | CARTA.PolarizationType.Plinear)
+VectorOverlayConfigStore: setVisible(isVisible: boolean)
+VectorOverlayConfigStore: static defaultLengthMax = 20
+VectorOverlayConfigStore: static defaultLengthMin = 0
+VectorOverlayConfigStore: thickness: number
+VectorOverlayConfigStore: threshold: number
+VectorOverlayConfigStore: thresholdOption: CARTA.PolarizationType.I | CARTA.PolarizationType.Plinear
+VectorOverlayConfigStore: toggleVisibility()
+VectorOverlayConfigStore: uError: number
+VectorOverlayConfigStore: updateFromWorkspace(config: WorkspaceVectorOverlayConfig)
+VectorOverlayStore: addData(intensityTiles: CARTA.ITileData[], angleTiles: CARTA.ITileData[], progress: number)
+VectorOverlayStore: clearData()
+VectorOverlayStore: get isComplete
+VectorOverlayStore: intensityMax: number | undefined
+VectorOverlayStore: intensityMin: number | undefined
+VectorOverlayStore: progress: number
+VectorOverlayStore: setData(intensityTiles: CARTA.ITileData[], angleTiles: CARTA.ITileData[], progress: number)
+VectorOverlayStore: tiles: VectorOverlayTile[]
+WidgetConfig: componentId: string
+WidgetConfig: defaultHeight: number
+WidgetConfig: defaultWidth: number
+WidgetConfig: defaultX: number
+WidgetConfig: defaultY: number
+WidgetConfig: helpType: HelpType | HelpType[]
+WidgetConfig: id: string
+WidgetConfig: isCloseable: boolean
+WidgetConfig: minHeight: number
+WidgetConfig: minWidth: number
+WidgetConfig: parentId: string
+WidgetConfig: parentType: string
+WidgetConfig: setDefaultPosition(x: number, y: number)
+WidgetConfig: setDefaultSize(w: number, h: number)
+WidgetConfig: title: string
+WidgetConfig: type: string
+WidgetProps: docked: boolean
+WidgetProps: floatingSettingsId: string
+WidgetProps: id: string
+WidgetsStore: CARTAWidgets = new Map<WidgetType, {isCustomIcon: boolean; icon: string; onClick: () => void; w
+WidgetsStore: addAnimatorWidget(id: string | null = null)
+WidgetsStore: addCatalogPlotWidget(props: CatalogPlotWidgetStoreProps, id: string | null = null)
+WidgetsStore: addCatalogWidget(catalogFileId: number, id: string | null = null, widgetSettings: object | null = null)
+WidgetsStore: addChannelMapControlWidget(id: string | null = null)
+WidgetsStore: addCursorInfoWidget(id: string | null = null)
+WidgetsStore: addFloatingSettingsWidget(id: string | null = null, parentId: string, type: string)
+WidgetsStore: addFloatingWidget(widget: WidgetConfig)
+WidgetsStore: addHistogramWidget(id: string | null = null, widgetSettings: object | null = null)
+WidgetsStore: addLayerListWidget(id: string | null = null)
+WidgetsStore: addLogWidget(id: string | null = null)
+WidgetsStore: addPvGeneratorWidget(id: string | null = null)
+WidgetsStore: addRegionListWidget(id: string | null = null)
+WidgetsStore: addRenderConfigWidget(id: string | null = null, widgetSettings: object | null = null)
+WidgetsStore: addSpatialProfileWidget(id: string | null = null, widgetSettings: object | null = null)
+WidgetsStore: addSpectralLineQueryWidget(id: string | null = null)
+WidgetsStore: addSpectralProfileWidget(id: string | null = null, widgetSettings: object | null = null)
+WidgetsStore: addStatsWidget(id: string | null = null)
+WidgetsStore: addStokesWidget(id: string | null = null, widgetSettings: object | null = null)
+WidgetsStore: animatorWidgets: Map<string, EmptyWidgetStore>
+WidgetsStore: catalogPlotWidgets: Map<string, CatalogPlotWidgetStore>
+WidgetsStore: catalogWidgets: Map<string, CatalogWidgetStore>
+WidgetsStore: changeWidgetId(id: string, newId: string)
+WidgetsStore: channelMapControlWidgets: Map<string, EmptyWidgetStore>
+WidgetsStore: clearDockedWidgets()
+WidgetsStore: clearPopoutPositions()
+WidgetsStore: createFloatingAnimatorWidget()
+WidgetsStore: createFloatingCatalogPlotWidget(props: CatalogPlotWidgetStoreProps): {widgetStoreId: string | null; widgetComponentId: string}
+WidgetsStore: createFloatingCatalogWidget(catalogFileId: number): {widgetStoreId: string | null; widgetComponentId: string}
+WidgetsStore: createFloatingChannelMapControlWidget()
+WidgetsStore: createFloatingCursorInfoWidget()
+WidgetsStore: createFloatingHistogramWidget()
+WidgetsStore: createFloatingLayerListWidget()
+WidgetsStore: createFloatingLogWidget()
+WidgetsStore: createFloatingPvGeneratorWidget()
+WidgetsStore: createFloatingRegionListWidget()
+WidgetsStore: createFloatingRenderWidget()
+WidgetsStore: createFloatingSettingsWidget(title: string, parentId: string, parentType: string)
+WidgetsStore: createFloatingSpatialProfilerWidget()
+WidgetsStore: createFloatingSpectralLineQueryWidget()
+WidgetsStore: createFloatingSpectralProfilerWidget()
+WidgetsStore: createFloatingStatsWidget()
+WidgetsStore: createFloatingStokesWidget()
+WidgetsStore: createFloatingWidget(savedConfig: any)
+WidgetsStore: cursorInfoWidgets: Map<string, EmptyWidgetStore>
+WidgetsStore: floatingSettingsWidgets: Map<string, string>
+WidgetsStore: floatingWidgets: WidgetConfig[]
+WidgetsStore: get hasSpectralProfiler: boolean
+WidgetsStore: get imageViewWidgetTitle
+WidgetsStore: get isSpectralWidgetStreamingData: boolean
+WidgetsStore: get spectralProfilerList: string[]
+WidgetsStore: getSpectralWidgetStoreByID(id: string): SpectralProfileWidgetStore | undefined
+WidgetsStore: handleToolbarWidgetDragStart(e: React.DragEvent, widgetConfig: DefaultWidgetConfig)
+WidgetsStore: histogramWidgets: Map<string, HistogramWidgetStore>
+WidgetsStore: initWidgets(componentConfigs: any[], floating: any[])
+WidgetsStore: layerListWidgets: Map<string, LayerListWidgetStore>
+WidgetsStore: logWidgets: Map<string, EmptyWidgetStore>
+WidgetsStore: onAction(action: any)
+WidgetsStore: onChannelMapButtonClick()
+WidgetsStore: onCogPinedClick(node: TabNode)
+WidgetsStore: onHelpPinedClick(ev: React.MouseEvent, node: TabNode)
+WidgetsStore: onImagePanelButtonClick()
+WidgetsStore: onNextPageClick()
+WidgetsStore: onPreviousPageClick()
+WidgetsStore: onRenderTab(node: TabNode, renderValues: ITabRenderValues)
+WidgetsStore: onRenderTabSet(tabSetNode: TabSetNode | BorderNode, renderValues: ITabSetRenderValues)
+WidgetsStore: popoutFloatingWidget(widgetConfig: WidgetConfig)
+WidgetsStore: pvGeneratorWidgets: Map<string, PvGeneratorWidgetStore>
+WidgetsStore: regionListWidgets: Map<string, EmptyWidgetStore>
+WidgetsStore: reloadFloatingCatalogWidget()
+WidgetsStore: removeFloatingWidget(id: string, shouldPreserveStore: boolean = false)
+WidgetsStore: removeFloatingWidgetComponent(componentId: string)
+WidgetsStore: removeFloatingWidgets()
+WidgetsStore: removeFrameFromRegionWidgets(fileId: number = ACTIVE_FILE_ID)
+WidgetsStore: removeRegionFromRegionWidgets(fileId: number, regionId: number)
+WidgetsStore: removeRegionsFromRegionWidgetsByFrame(fileId: number)
+WidgetsStore: removeWidget(widgetId: string, widgetType: string)
+WidgetsStore: renderConfigWidgets: Map<string, RenderConfigWidgetStore>
+WidgetsStore: renderWidgetFactory(node: TabNode): React.ReactNode
+WidgetsStore: selectFloatingWidget(id: string)
+WidgetsStore: setImageMultiPanelEnabled(isMultiPanelEnabled: boolean)
+WidgetsStore: setWidgetComponentTitle(componentId: string, title: string)
+WidgetsStore: setWidgetTitle(id: string, title: string)
+WidgetsStore: spatialProfileWidgets: Map<string, SpatialProfileWidgetStore>
+WidgetsStore: spectralLineQueryWidgets: Map<string, SpectralLineQueryWidgetStore>
+WidgetsStore: spectralProfileWidgets: Map<string, SpectralProfileWidgetStore>
+WidgetsStore: static get Instance
+WidgetsStore: static resetWidgetPlotXYBounds(storeMap: Map<string, SpatialProfileWidgetStore | SpectralProfileWidgetStore | HistogramWidgetStore | StokesAnalysisWidgetStore>, fileId: number = ACTIVE_FILE_ID)
+WidgetsStore: statsWidgets: Map<string, StatsWidgetStore>
+WidgetsStore: stokesAnalysisWidgets: Map<string, StokesAnalysisWidgetStore>
+WidgetsStore: toWidgetSettingsConfig(widgetType: string, widgetID: string | undefined)
+WidgetsStore: unpinWidget(node: TabNode)
+WidgetsStore: updateImageWidgetTitle()

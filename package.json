@@ -1,0 +1,20 @@
+{
+  "name": "carta-mcp",
+  "version": "0.1.0",
+  "description": "Lets Claude Desktop run JavaScript snippets in a local CARTA session.",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/unit.test.mjs",
+    "test:live": "node test/live.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7",
+    "typescript": "^5.9.3"
+  }
+}

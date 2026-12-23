@@ -1,0 +1,227 @@
+// Starts or connects to a local CARTA, and runs snippets in its browser session.
+import {execFile, spawn} from "node:child_process";
+import {randomUUID} from "node:crypto";
+import {existsSync, statSync} from "node:fs";
+import {homedir} from "node:os";
+import {resolve} from "node:path";
+import {promisify} from "node:util";
+
+import {callScripting, findPorts} from "./client.mjs";
+
+const AsyncFunction = (async () => {}).constructor;
+const START_TIMEOUT_MS = 40000;
+export const MAX_RESULT_CHARS = 4000;
+
+let connection; // {url, token, sessionId}
+let child;
+
+const sleep = ms => new Promise(done => setTimeout(done, ms));
+
+/** Reads the URL, the token and the newest session ID from the backend's log. */
+export function parseBackendOutput(text) {
+    const plain = text.replace(/\x1b\[[0-9;]*m/g, "");
+    const address = /CARTA is accessible at (http:\/\/\S+)/.exec(plain)?.[1];
+    const sessions = [...plain.matchAll(/Session (\d+) \[[^\]]*\] Connected/g)];
+    const url = address && new URL(address);
+    return {
+        url: url && `${url.origin}${url.pathname.replace(/\/+$/, "")}`,
+        token: url?.searchParams.get("token") ?? undefined,
+        sessionId: sessions.length ? Number(sessions.at(-1)[1]) : undefined
+    };
+}
+
+function findCarta() {
+    if (process.env.CARTA_EXECUTABLE) return process.env.CARTA_EXECUTABLE;
+    // Claude Desktop starts servers with a short PATH, without Homebrew.
+    return ["/Applications/CARTA.app/Contents/Resources/app/carta-backend/bin/carta.sh", "/opt/homebrew/bin/carta", "/usr/local/bin/carta", "/usr/bin/carta"].find(existsSync) ?? "carta";
+}
+
+export function stopCarta() {
+    if (!child) return;
+    try {
+        // The carta command is a shell script, so signal its whole process group.
+        process.kill(-child.pid, "SIGINT");
+    } catch {
+        // It has already exited.
+    }
+    child = undefined;
+}
+
+export async function startCarta(folder = homedir()) {
+    if (child) return `CARTA is already running (session ${connection.sessionId}).`;
+    const cwd = resolve(folder.replace(/^~(?=\/|$)/, homedir()));
+    if (!existsSync(cwd) || !statSync(cwd).isDirectory()) throw new Error(`Not a folder: ${cwd}`);
+
+    const extra = process.env.CARTA_ARGS ? JSON.parse(process.env.CARTA_ARGS) : [];
+    // Scripting can run any code in the CARTA page, so listen on this machine only, and write no files.
+    const canWrite = process.env.CARTA_ALLOW_WRITE === "1";
+    const options = ["--enable_scripting", "--host", "127.0.0.1", ...(canWrite ? [] : ["--read_only_mode"]), ...extra];
+    const started = spawn(findCarta(), options, {cwd, detached: true, stdio: ["ignore", "pipe", "pipe"]});
+    child = started;
+
+    let output = "";
+    let failure;
+    const read = chunk => {
+        output = (output + chunk).slice(-200000);
+        const found = parseBackendOutput(output);
+        // Follow page reloads: each reload logs a new session.
+        if (child === started && found.sessionId) {
+            connection = {url: found.url ?? connection?.url, token: found.token ?? connection?.token, sessionId: found.sessionId};
+        }
+    };
+    connection = undefined;
+    started.stdout.on("data", read);
+    started.stderr.on("data", read);
+    started.on("error", error => (failure = `Cannot start CARTA: ${error.message}. Set CARTA_EXECUTABLE to its full path.`));
+    started.on("exit", code => {
+        failure ??= `CARTA exited (code ${code}).`;
+        if (child === started) {
+            child = undefined;
+            connection = undefined;
+        }
+    });
+
+    const deadline = Date.now() + START_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+        if (failure) throw new Error(failure);
+        if (connection?.url) {
+            await waitUntilReady();
+            return `CARTA started${canWrite ? "" : " in read-only mode"} (session ${connection.sessionId}).`;
+        }
+        await sleep(200);
+    }
+    stopCarta();
+    throw new Error("CARTA started, but no browser session connected in time.");
+}
+
+export async function connectCarta(sessionId, port) {
+    const running = await findPorts();
+    const matches = port ? running.filter(p => p === port) : running;
+    if (matches.length !== 1) {
+        throw new Error(matches.length ? `Several CARTA backends are running. Give a port: ${matches.join(", ")}` : "No matching local CARTA backend is running.");
+    }
+    const previous = connection;
+    connection = {url: `http://127.0.0.1:${matches[0]}`, token: process.env.CARTA_AUTH_TOKEN, sessionId};
+    try {
+        await waitUntilReady(5000);
+    } catch (error) {
+        connection = previous;
+        throw error;
+    }
+    return `Connected to CARTA on port ${matches[0]}.`;
+}
+
+async function callAction(path, action, parameters = [], timeoutMs = 30000) {
+    if (!connection) throw new Error("Not connected to CARTA. Call carta_start first.");
+    return callScripting(connection, path, action, parameters, timeoutMs);
+}
+
+const getValue = (target, variable) => callAction("", "fetchParameter", [{macroTarget: target, macroVariable: variable}]);
+
+/** Gives the version of the open page, or of the installed CARTA when none is open. */
+export async function getVersion() {
+    if (connection) {
+        const version = await getValue("", "frontendVersion").catch(() => undefined);
+        if (version) return String(version).replace(/^v/, "");
+    }
+    try {
+        const {stdout} = await promisify(execFile)(findCarta(), ["--version"], {timeout: 10000});
+        return stdout.trim().split("\n").at(-1);
+    } catch {
+        return undefined;
+    }
+}
+
+/** Waits for the page to answer, since a session connects before the page finishes loading. */
+async function waitUntilReady(timeoutMs = 15000) {
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+        try {
+            await callAction("", "fetchParameter", [1], 5000);
+            return;
+        } catch (error) {
+            if (Date.now() > deadline) throw error;
+            await sleep(500);
+        }
+    }
+}
+
+/**
+ * Wraps the code so that its return value or error can be read back. CARTA's own snippet runner
+ * reports only true or false. The wrapper also puts the user's draft back into the snippet editor.
+ * It ends with an error on purpose: after a success CARTA saves the code as the _previous snippet,
+ * which would replace the user's own, and would show an alert in read-only mode.
+ */
+export function wrapSnippet(code, id, draft) {
+    return `app.snippetStore.setSnippetString(${JSON.stringify(draft)});
+const describe = (key, v) => {
+    if (typeof v === "function") return undefined;
+    if (typeof v === "bigint") return String(v);
+    if (ArrayBuffer.isView(v)) return Array.from(v);
+    if (v === null || typeof v !== "object" || Array.isArray(v)) return v;
+    const proto = Object.getPrototypeOf(v);
+    return proto === null || proto === Object.prototype ? v : "[" + (proto.constructor?.name || "object") + "]";
+};
+app.__cartaMcp = {id: ${JSON.stringify(id)}, ok: false, error: "The snippet has not finished."};
+try {
+    const value = await (async () => {
+${code}
+    })();
+    app.__cartaMcp = {id: ${JSON.stringify(id)}, ok: true, value: JSON.stringify(value, describe) ?? null};
+} catch (error) {
+    app.__cartaMcp = {id: ${JSON.stringify(id)}, ok: false, error: error instanceof Error ? error.name + ": " + error.message : String(error?.message ?? error)};
+}
+throw new Error("carta-mcp: finished; this message is expected");`;
+}
+
+export function checkSyntax(code) {
+    try {
+        new AsyncFunction(code); // compiles the code without running it
+    } catch (error) {
+        throw new Error(`${error.name}: ${error.message}`);
+    }
+}
+
+let queue = Promise.resolve();
+
+/** Runs one snippet at a time. Returns the JSON text of its return value, or null. */
+export function runSnippet(code, timeoutMs = 120000) {
+    checkSyntax(code);
+    const run = queue.then(async () => {
+        const id = randomUUID();
+        const draft = (await getValue("snippetStore.activeSnippet", "code")) ?? "";
+        await callAction("snippetStore", "setSnippetString", [wrapSnippet(code, id, draft)]);
+        await callAction("snippetStore", "executeCurrentSnippet", [], timeoutMs);
+        const result = await getValue("", "__cartaMcp").catch(() => undefined);
+        if (result?.id !== id) {
+            await callAction("snippetStore", "setSnippetString", [draft]);
+            throw new Error("CARTA did not run the snippet. Another snippet may still be running.");
+        }
+        if (!result.ok) throw new Error(result.error);
+        return result.value;
+    });
+    queue = run.catch(() => {});
+    return run;
+}
+
+export function shorten(text, limit = MAX_RESULT_CHARS) {
+    return text.length <= limit ? text : `${text.slice(0, limit)}… (${text.length} characters in all; return less)`;
+}
+
+/** Gives the view as a small JPEG in base64. */
+export async function captureView(width = 800) {
+    const value = await runSnippet(`
+await app.waitForImageData();
+const url = app.getImageDataUrl(app.isDarkTheme ? "black" : "white");
+if (!url) throw new Error("There is no image to show.");
+const image = new Image();
+image.src = url;
+await image.decode();
+const scale = Math.min(1, ${Number(width)} / image.width);
+const canvas = document.createElement("canvas");
+canvas.width = Math.round(image.width * scale);
+canvas.height = Math.round(image.height * scale);
+canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];`);
+    return JSON.parse(value);
+}
