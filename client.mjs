@@ -1,5 +1,6 @@
 // Finds local CARTA backends and calls their HTTP scripting interface.
 import {execFile} from "node:child_process";
+import {connect} from "node:net";
 import {promisify} from "node:util";
 
 const HTTP_ERRORS = {
@@ -27,6 +28,29 @@ export async function callScripting({url, token, sessionId}, path, action, param
     const result = await response.json();
     if (!result.success) throw new Error(result.message || "CARTA could not run the action.");
     return result.response;
+}
+
+const answers = (host, port) =>
+    new Promise(done => {
+        const socket = connect({host, port, timeout: 1000});
+        const finish = isOpen => {
+            socket.destroy();
+            done(isOpen);
+        };
+        socket.once("connect", () => finish(true));
+        socket.once("timeout", () => finish(true));
+        socket.once("error", () => finish(false));
+    });
+
+/**
+ * Finds a port that nothing on this computer answers on. It connects instead of trying to listen,
+ * because macOS lets 127.0.0.1 share a port with a program that listens on all addresses.
+ */
+export async function findFreePort(first = 3002, count = 100) {
+    for (let port = first; port < first + count; port++) {
+        if (!(await answers("127.0.0.1", port)) && !(await answers("::1", port))) return port;
+    }
+    throw new Error(`No free port from ${first} to ${first + count - 1}.`);
 }
 
 /** Reads the ports from the field output (-F n) of lsof. */

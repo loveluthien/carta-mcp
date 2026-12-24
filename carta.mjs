@@ -8,7 +8,7 @@ import {promisify} from "node:util";
 
 import {findChrome, openChrome} from "./browser.mjs";
 import {describeBuild, findBuildByName, INSTALLED, markInUse} from "./builds.mjs";
-import {callScripting, findPorts} from "./client.mjs";
+import {callScripting, findFreePort, findPorts} from "./client.mjs";
 
 const AsyncFunction = (async () => {}).constructor;
 const START_TIMEOUT_MS = 40000;
@@ -156,10 +156,12 @@ export async function startCarta({folder = homedir(), backend, frontend, popout}
 
     if (popout) findChrome(); // fails before CARTA starts
     const extra = process.env.CARTA_ARGS ? JSON.parse(process.env.CARTA_ARGS) : [];
+    const hasPort = extra.some(option => /^(--port|-p)(=|$)/.test(option));
+    const port = hasPort ? [] : ["--port", String(await findFreePort())];
     // Scripting can run any code in the CARTA page, so listen on this machine only, and write no files.
     const canWrite = process.env.CARTA_ALLOW_WRITE === "1";
     const launch = getLaunch(builds.backend, builds.frontend);
-    const options = [...launch.options, "--enable_scripting", "--host", "127.0.0.1", ...(canWrite ? [] : ["--read_only_mode"]), ...(popout && !extra.includes("--no_browser") ? ["--no_browser"] : []), ...extra];
+    const options = [...launch.options, "--enable_scripting", "--host", "127.0.0.1", ...port, ...(canWrite ? [] : ["--read_only_mode"]), ...(popout && !extra.includes("--no_browser") ? ["--no_browser"] : []), ...extra];
     const started = spawn(launch.command, options, {cwd, env: {...process.env, ...launch.env}, detached: true, stdio: ["ignore", "pipe", "pipe"]});
     child = started;
     running = {key, frontend: builds.frontend};

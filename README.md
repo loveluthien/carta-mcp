@@ -148,7 +148,8 @@ CARTA_ALLOW_WRITE = "1"
   `/Applications/CARTA.app`, then a `carta` from Homebrew or in `/usr/local/bin`.
 - `CARTA_CHROME`: full path of the Chrome for pop-out windows. Without it, the server looks for Google
   Chrome, Chromium, Microsoft Edge and Brave.
-- `CARTA_ARGS`: more CARTA options, as a JSON list, such as `["--port", "3010"]`.
+- `CARTA_ARGS`: more CARTA options, as a JSON list, such as `["--port", "3010"]`. Without a
+  port, the server uses the first free one from 3002.
 - `CARTA_AUTH_TOKEN`: needed for `carta_connect`. Start CARTA with the same variable and
   `--enable_scripting`.
 

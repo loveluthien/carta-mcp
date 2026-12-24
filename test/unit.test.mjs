@@ -12,7 +12,7 @@ cpSync(new URL("../api/6.0.0.txt", import.meta.url), join(process.env.CARTA_API_
 after(() => rmSync(process.env.CARTA_API_FOLDER, {recursive: true}));
 const {searchApi} = await import("../api-search.mjs");
 import {describeBuilds, markInUse, parseWorktrees, pickBuild} from "../builds.mjs";
-import {callScripting, parsePorts} from "../client.mjs";
+import {callScripting, findFreePort, parsePorts} from "../client.mjs";
 import {createCdp, createWindows, getChromeArguments} from "../browser.mjs";
 import {checkSyntax, getPopoutSnippet, parseBackendOutput, shorten, wrapSnippet} from "../carta.mjs";
 
@@ -185,4 +185,19 @@ test("opens Chrome without a debugging port", () => {
 
 test("makes a pop-out snippet that compiles for any name", () => {
     for (const type of ["image-view", '"); alert(1); ("']) checkSyntax(getPopoutSnippet(type));
+});
+
+test("skips a port that a program uses on all addresses or on this computer only", async () => {
+    for (const host of ["0.0.0.0", "127.0.0.1"]) {
+        const server = createServer();
+        await new Promise(done => server.listen(0, host, done));
+        const {port} = server.address();
+        try {
+            assert.ok((await findFreePort(port, 50)) > port, host);
+            await assert.rejects(findFreePort(port, 1), /No free port/);
+        } finally {
+            await new Promise(done => server.close(done));
+        }
+        assert.equal(await findFreePort(port, 1), port);
+    }
 });
