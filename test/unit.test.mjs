@@ -3,6 +3,7 @@ import {createServer} from "node:http";
 import {cpSync, existsSync, mkdtempSync, rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {PassThrough} from "node:stream";
 import test, {after} from "node:test";
 
 // Lists made by the tests go to a temporary folder.
@@ -12,7 +13,8 @@ after(() => rmSync(process.env.CARTA_API_FOLDER, {recursive: true}));
 const {searchApi} = await import("../api-search.mjs");
 import {describeBuilds, markInUse, parseWorktrees, pickBuild} from "../builds.mjs";
 import {callScripting, parsePorts} from "../client.mjs";
-import {checkSyntax, parseBackendOutput, shorten, wrapSnippet} from "../carta.mjs";
+import {createCdp, createWindows, getChromeArguments} from "../browser.mjs";
+import {checkSyntax, getPopoutSnippet, parseBackendOutput, shorten, wrapSnippet} from "../carta.mjs";
 
 test("reads the URL, token and newest session from the log", () => {
     const log = "[info] CARTA is accessible at http://127.0.0.1:3002/?token=abc\nSession 11 [127.0.0.1] Connected. Num sessions: 1\nSession 22 [127.0.0.1] Connected.\n";
@@ -129,4 +131,58 @@ test("marks a build while it is used", () => {
     undo();
     assert.ok(!existsSync(join(folder, ".in-use/carta-mcp-42")));
     rmSync(folder, {recursive: true});
+});
+
+test("reads Chrome messages that arrive in pieces", async () => {
+    const [input, output] = [new PassThrough(), new PassThrough()];
+    const events = [];
+    const send = createCdp(input, output, (method, params) => events.push([method, params]));
+    const first = send("A", {x: 1});
+    const second = send("B");
+    assert.equal(input.read() + (input.read() ?? ""), '{"id":1,"method":"A","params":{"x":1}}\0{"id":2,"method":"B","params":{}}\0');
+    output.write('{"method":"E","params":{"n":1}}\0{"id":1,"res');
+    output.write('ult":{"ok":true}}\0{"id":2,"error":{"message":"refused"}}\0');
+    assert.deepEqual(await first, {ok: true});
+    await assert.rejects(second, /refused/);
+    assert.deepEqual(events, [["E", {n: 1}]]);
+    const third = send("C");
+    output.destroy();
+    await assert.rejects(third, /Chrome was closed/);
+});
+
+test("shows the main window again when the last pop-out window closes", async () => {
+    const calls = [];
+    const windows = createWindows(async (method, params) => {
+        calls.push(params?.bounds?.windowState ?? method);
+        return {windowId: 1, bounds: {}};
+    });
+    const create = (targetId, openerId, type = "page") => windows.onEvent("Target.targetCreated", {targetInfo: {targetId, openerId, type}});
+    const destroy = async targetId => {
+        windows.onEvent("Target.targetDestroyed", {targetId});
+        await new Promise(setImmediate);
+    };
+    create("worker", undefined, "worker");
+    create("main");
+    create("a", "main");
+    create("b", "main");
+    create("help", "a");
+    assert.equal(windows.countPopouts(), 2);
+    await destroy("a");
+    await destroy("help");
+    assert.deepEqual(calls, []);
+    await destroy("b");
+    assert.deepEqual(calls, ["Browser.getWindowForTarget", "normal"]);
+    await destroy("main");
+    assert.equal(calls.at(-1), "Browser.close");
+});
+
+test("opens Chrome without a debugging port", () => {
+    const options = getChromeArguments("http://127.0.0.1:3002/?token=abc", "/p");
+    assert.ok(options.includes("--app=http://127.0.0.1:3002/?token=abc"));
+    assert.ok(options.includes("--remote-debugging-pipe"));
+    assert.ok(!options.some(option => option.startsWith("--remote-debugging-port")));
+});
+
+test("makes a pop-out snippet that compiles for any name", () => {
+    for (const type of ["image-view", '"); alert(1); ("']) checkSyntax(getPopoutSnippet(type));
 });

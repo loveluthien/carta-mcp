@@ -108,6 +108,20 @@ Start CARTA in /path/to/images, open image.fits, go to channel 40 and use the vi
 
 CARTA stops when the AI app stops the server, such as when it quits, if `carta_start` started it. Reloading the page is fine.
 
+## Showing only a pop-out window
+
+Give `carta_start` a `popout`, such as `image-view`, to see only that widget, in its own window without
+an address bar. For example: "Start CARTA and show only the image viewer in a pop-out window."
+
+- It needs Google Chrome or another Chromium browser. CARTA opens in a Chrome of its own, with a
+  temporary profile, so your tabs and settings are not used.
+- The main window draws the pop-out windows, so it cannot be closed or headless. It is minimized
+  instead: you see it for a moment at the start, and its icon stays in the Dock.
+- Dialogs, alerts and widget settings open in the main window. Click its icon to see them.
+- Call `carta_start` with another `popout` to add a window. When you close the last one, the main
+  window comes back. When you close the main window, CARTA stops.
+- CARTA 6.0 can pop out only `image-view`. Other widgets need a frontend that can pop them out.
+
 ## Testing branches
 
 `carta_start` takes a `backend` and a `frontend`: a branch, the folder name of a worktree, a link
@@ -132,6 +146,8 @@ CARTA_ALLOW_WRITE = "1"
 - `CARTA_WORKSPACE`: folder that holds the clones, if it is not the parent folder.
 - `CARTA_EXECUTABLE`: full path of the `carta` command. Without it, the server uses
   `/Applications/CARTA.app`, then a `carta` from Homebrew or in `/usr/local/bin`.
+- `CARTA_CHROME`: full path of the Chrome for pop-out windows. Without it, the server looks for Google
+  Chrome, Chromium, Microsoft Edge and Brave.
 - `CARTA_ARGS`: more CARTA options, as a JSON list, such as `["--port", "3010"]`.
 - `CARTA_AUTH_TOKEN`: needed for `carta_connect`. Start CARTA with the same variable and
   `--enable_scripting`.
@@ -149,6 +165,8 @@ kept.
 
 `npm test` runs the unit tests. `npm run test:live -- <folder> <image file>` drives a real CARTA in
 a headless browser from `../carta_e2e_lite`, with a temporary home folder.
+`npm run test:popout -- <folder> <image file> [backend] [frontend] [another widget]` tests the pop-out
+windows in the installed Chrome, so windows appear for some seconds.
 
 ## License
 

@@ -6,6 +6,7 @@ import {homedir} from "node:os";
 import {join, resolve} from "node:path";
 import {promisify} from "node:util";
 
+import {findChrome, openChrome} from "./browser.mjs";
 import {describeBuild, findBuildByName, INSTALLED, markInUse} from "./builds.mjs";
 import {callScripting, findPorts} from "./client.mjs";
 
@@ -16,6 +17,7 @@ export const MAX_RESULT_CHARS = 4000;
 let connection; // {url, token, sessionId}
 let child;
 let running; // {key, frontend}: the builds of the child
+let browser; // the Chrome that shows only pop-out windows, if carta_start opened one
 
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 
@@ -55,6 +57,9 @@ export function getLaunch(backend, frontend) {
 /** Stops the CARTA that this server started, and waits until it has exited. */
 export async function stopCarta() {
     const stopped = child;
+    const opened = browser;
+    browser = undefined;
+    await opened?.close();
     if (!stopped) return "No CARTA started here is running.";
     const signal = name => {
         try {
@@ -72,22 +77,89 @@ export async function stopCarta() {
     return "CARTA stopped.";
 }
 
-export async function startCarta({folder = homedir(), backend, frontend} = {}) {
+/** The start of a snippet that works with the tabs and the pop-out windows of one widget type. */
+export const getTabsCode = type => `const type = ${JSON.stringify(type)};
+const findTabs = () => {
+    const tabs = [];
+    app.layoutStore.layoutModel?.visitNodes(node => {
+        if (node.getType() === "tab" && node.getComponent() === type) tabs.push(node);
+    });
+    return tabs;
+};
+// CARTA 6.0 has an older FlexLayout, which keeps the windows in its model.
+const getWindow = tab => (tab.getLayout ? tab.getLayout()?.getWindow() : tab.getModel().getwindowsMap().get(tab.getWindowId())?.window);
+const findPopout = () => findTabs().filter(tab => tab.isPoppedOut()).map(getWindow).find(Boolean);
+`;
+
+/** Gives the snippet that pops out a widget, or brings its window to the front. It gives back false if the widget cannot pop out. */
+export function getPopoutSnippet(type) {
+    return `${getTabsCode(type)}const {widgetsStore} = app;
+const waitUntilPopped = async () => {
+    for (let i = 0; i < 30 && !findPopout(); i++) await new Promise(done => setTimeout(done, 100));
+    return !!findPopout();
+};
+const popout = findPopout();
+if (popout) {
+    popout.focus();
+    return true;
+}
+if (findTabs().length) {
+    widgetsStore.selectDockedWidgetTab?.(type);
+    // The button of a tab that was just selected, or of a new page, takes a moment to appear.
+    for (let i = 0; i < 20; i++) {
+        const button = findTabs().map(tab => document.querySelector('[data-testid="' + CSS.escape(tab.getId()) + '-header-popout-button"]')).find(Boolean);
+        if (button) {
+            button.click();
+            return waitUntilPopped();
+        }
+        await new Promise(done => setTimeout(done, 100));
+    }
+    return false;
+}
+const findFloating = () => widgetsStore.floatingWidgets.find(widget => widget.type === type);
+if (!findFloating()) widgetsStore.createFloatingWidgetOfType?.(type);
+const widget = findFloating();
+if (!widget) return false;
+widgetsStore.popoutFloatingWidget(widget);
+return waitUntilPopped();`;
+}
+
+/** Gives the Chrome of the pop-out windows, for the live test. */
+export const getBrowser = () => browser;
+
+/** Pops out a widget, and minimizes the main window. The main window stays in view if that fails. */
+async function showOnlyPopout(type) {
+    const before = browser.countPopouts();
+    const canPopOut = (await runSnippet(getPopoutSnippet(type))) === "true";
+    for (let i = 0; canPopOut && browser && !browser.countPopouts() && i < 25; i++) await sleep(200);
+    if (!canPopOut || !browser?.countPopouts()) {
+        return `Cannot pop out "${type}": this widget does not exist or this frontend cannot pop it out.${before ? "" : " The main window is open instead."}`;
+    }
+    await browser.minimizeMain();
+    return `"${type}" is in a pop-out window, and the main window is minimized. Closing the pop-out window shows the main window again.`;
+}
+
+export async function startCarta({folder = homedir(), backend, frontend, popout} = {}) {
     const choose = (kind, name) => (name && name !== INSTALLED ? findBuildByName(kind, name) : undefined);
     const builds = {backend: choose("backend", backend), frontend: choose("frontend", frontend)};
     const key = JSON.stringify([builds.backend?.folder, builds.frontend?.folder]);
     if (child) {
-        if (key === running?.key || (!backend && !frontend)) return `CARTA is already running (session ${connection?.sessionId}).`;
+        if (key === running?.key || (!backend && !frontend)) {
+            const state = `CARTA is already running (session ${connection?.sessionId}).`;
+            if (!popout) return state;
+            return `${state}\n${browser ? await showOnlyPopout(popout) : "It is open in the usual browser. To show only a pop-out window, call carta_stop first."}`;
+        }
         await stopCarta();
     }
     const cwd = resolve(folder.replace(/^~(?=\/|$)/, homedir()));
     if (!existsSync(cwd) || !statSync(cwd).isDirectory()) throw new Error(`Not a folder: ${cwd}`);
 
+    if (popout) findChrome(); // fails before CARTA starts
     const extra = process.env.CARTA_ARGS ? JSON.parse(process.env.CARTA_ARGS) : [];
     // Scripting can run any code in the CARTA page, so listen on this machine only, and write no files.
     const canWrite = process.env.CARTA_ALLOW_WRITE === "1";
     const launch = getLaunch(builds.backend, builds.frontend);
-    const options = [...launch.options, "--enable_scripting", "--host", "127.0.0.1", ...(canWrite ? [] : ["--read_only_mode"]), ...extra];
+    const options = [...launch.options, "--enable_scripting", "--host", "127.0.0.1", ...(canWrite ? [] : ["--read_only_mode"]), ...(popout && !extra.includes("--no_browser") ? ["--no_browser"] : []), ...extra];
     const started = spawn(launch.command, options, {cwd, env: {...process.env, ...launch.env}, detached: true, stdio: ["ignore", "pipe", "pipe"]});
     child = started;
     running = {key, frontend: builds.frontend};
@@ -96,9 +168,29 @@ export async function startCarta({folder = homedir(), backend, frontend} = {}) {
 
     let output = "";
     let failure;
+    let hasOpened = false;
+    const openPopoutBrowser = async found => {
+        try {
+            let opened;
+            opened = await openChrome(`${found.url}/${found.token ? `?token=${found.token}` : ""}`, () => {
+                // The images and widgets were in the page, so nothing is left to use.
+                if (!opened || browser !== opened) return;
+                browser = undefined;
+                if (child === started) stopCarta();
+            });
+            if (child === started) browser = opened;
+            else await opened.close();
+        } catch (error) {
+            failure ??= error.message;
+        }
+    };
     const read = chunk => {
         output = (output + chunk).slice(-200000);
         const found = parseBackendOutput(output);
+        if (popout && found.url && !hasOpened) {
+            hasOpened = true;
+            openPopoutBrowser(found);
+        }
         // Follow page reloads: each reload logs a new session.
         if (child === started && found.sessionId) {
             connection = {url: found.url ?? connection?.url, token: found.token ?? connection?.token, sessionId: found.sessionId};
@@ -107,6 +199,8 @@ export async function startCarta({folder = homedir(), backend, frontend} = {}) {
     const forget = () => {
         unmark.forEach(undo => undo());
         if (child !== started) return;
+        browser?.close();
+        browser = undefined;
         child = undefined;
         running = undefined;
         connection = undefined;
@@ -124,8 +218,11 @@ export async function startCarta({folder = homedir(), backend, frontend} = {}) {
 
     const deadline = Date.now() + START_TIMEOUT_MS;
     while (Date.now() < deadline) {
-        if (failure) throw new Error(failure);
-        if (connection?.url) {
+        if (failure) {
+            await stopCarta();
+            throw new Error(failure);
+        }
+        if (connection?.url && (!popout || browser)) {
             await waitUntilReady();
             const parts = [`CARTA started${canWrite ? "" : " in read-only mode"} (session ${connection.sessionId}).`];
             if (backend || frontend) {
@@ -133,7 +230,9 @@ export async function startCarta({folder = homedir(), backend, frontend} = {}) {
             }
             // A backend and a frontend that do not fit together show an alert, such as for the ICD version.
             const alert = await runSnippet("return app.alertStore.alertVisible ? String(app.alertStore.alertText) : null").catch(() => null);
-            if (alert && alert !== "null") parts.push(`CARTA shows an alert: ${JSON.parse(alert)}`);
+            const hasAlert = alert && alert !== "null";
+            if (hasAlert) parts.push(`CARTA shows an alert: ${JSON.parse(alert)}`);
+            if (popout) parts.push(hasAlert ? "The main window stays open, to show the alert." : await showOnlyPopout(popout).catch(error => `Cannot pop out "${popout}": ${error.message}`));
             return parts.join("\n");
         }
         await sleep(200);

@@ -10,7 +10,8 @@
   },
   "scripts": {
     "test": "node --test test/unit.test.mjs",
-    "test:live": "node test/live.mjs"
+    "test:live": "node test/live.mjs",
+    "test:popout": "node test/popout.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
