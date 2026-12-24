@@ -103,6 +103,12 @@ if (popout) {
     popout.focus();
     return true;
 }
+const findFloating = () => widgetsStore.floatingWidgets.find(widget => widget.type === type);
+if (widgetsStore.popOutWidget) {
+    if (!findTabs().length && !findFloating()) widgetsStore.createFloatingWidgetOfType?.(type);
+    return widgetsStore.popOutWidget(type) && waitUntilPopped();
+}
+// A frontend without that command, such as CARTA 6.0, has a button.
 if (findTabs().length) {
     widgetsStore.selectDockedWidgetTab?.(type);
     // The button of a tab that was just selected, or of a new page, takes a moment to appear.
@@ -116,7 +122,6 @@ if (findTabs().length) {
     }
     return false;
 }
-const findFloating = () => widgetsStore.floatingWidgets.find(widget => widget.type === type);
 if (!findFloating()) widgetsStore.createFloatingWidgetOfType?.(type);
 const widget = findFloating();
 if (!widget) return false;

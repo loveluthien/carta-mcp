@@ -117,7 +117,8 @@ an address bar. For example: "Start CARTA and show only the image viewer in a po
   temporary profile, so your tabs and settings are not used.
 - The main window draws the pop-out windows, so it cannot be closed or headless. It is minimized
   instead: you see it for a moment at the start, and its icon stays in the Dock.
-- Dialogs, alerts and widget settings open in the main window. Click its icon to see them.
+- Dialogs, alerts and widget settings open in the main window. Click its icon to see them. With a
+  frontend that has `app.dialogStore.popOutDialog`, Claude can move an open dialog to its own window.
 - Call `carta_start` with another `popout` to add a window. When you close the last one, the main
   window comes back. When you close the main window, CARTA stops.
 - CARTA 6.0 can pop out only `image-view`. Other widgets need a frontend that can pop them out.
