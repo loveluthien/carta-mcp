@@ -3,11 +3,33 @@ import {spawn} from "node:child_process";
 import {existsSync, mkdtempSync, rmSync} from "node:fs";
 import {homedir, tmpdir} from "node:os";
 import {join} from "node:path";
+import type {Readable, Writable} from "node:stream";
+
+import {getMessage} from "./client.ts";
+
+type WindowState = "normal" | "minimized" | "maximized" | "fullscreen";
+
+/** Sends one command to Chrome. The caller knows the type of the result. */
+type Send = <Result = unknown>(method: string, params?: object, sessionId?: string) => Promise<Result>;
+
+/** The parts of the events that this file reads. */
+interface TargetEvent {
+    targetId?: string;
+    targetInfo?: {targetId: string; openerId?: string; type: string};
+}
+
+interface CdpMessage {
+    id?: number;
+    method: string;
+    params: TargetEvent;
+    result?: unknown;
+    error?: {message: string};
+}
 
 const MAC_APPS = ["Google Chrome", "Chromium", "Microsoft Edge", "Brave Browser"];
 const LINUX_COMMANDS = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"];
 
-export function findChrome() {
+export function findChrome(): string {
     if (process.env.CARTA_CHROME) return process.env.CARTA_CHROME;
     const candidates = [
         ...["/Applications", join(homedir(), "Applications")].flatMap(folder => MAC_APPS.map(name => `${folder}/${name}.app/Contents/MacOS/${name}`)),
@@ -18,7 +40,7 @@ export function findChrome() {
     return found;
 }
 
-export function getChromeArguments(address, profile) {
+export function getChromeArguments(address: string, profile: string): string[] {
     return [
         // App mode has no address bar, in the main window and in the pop-out windows.
         `--app=${address}`,
@@ -39,17 +61,17 @@ export function getChromeArguments(address, profile) {
 }
 
 /** Sends commands of the Chrome DevTools Protocol, as JSON messages that each end with a null character. */
-export function createCdp(input, output, onEvent) {
-    const pending = new Map();
+export function createCdp(input: Writable, output: Readable, onEvent: (method: string, params: TargetEvent) => void): Send {
+    const pending = new Map<number, {done: (result: any) => void; reject: (error: Error) => void}>();
     let lastId = 0;
     let buffer = "";
     output.setEncoding("utf8");
-    output.on("data", chunk => {
+    output.on("data", (chunk: string) => {
         const messages = (buffer + chunk).split("\0");
-        buffer = messages.pop();
-        for (const message of messages.map(text => JSON.parse(text))) {
-            const request = pending.get(message.id);
-            pending.delete(message.id);
+        buffer = messages.pop() ?? "";
+        for (const message of messages.map(text => JSON.parse(text) as CdpMessage)) {
+            const request = message.id === undefined ? undefined : pending.get(message.id);
+            if (message.id !== undefined) pending.delete(message.id);
             if (!request) onEvent(message.method, message.params);
             else if (message.error) request.reject(new Error(message.error.message));
             else request.done(message.result);
@@ -75,13 +97,13 @@ export function createCdp(input, output, onEvent) {
  * pop-out window. When the last pop-out window closes, its widget is back in the main window, so
  * that window is shown again if its user minimized it.
  */
-export function createWindows(send) {
-    let main;
+export function createWindows(send: Send) {
+    let main: string | undefined;
     let isKeptActive = false;
-    const popouts = new Set();
-    const getMainWindow = () => send("Browser.getWindowForTarget", {targetId: main});
+    const popouts = new Set<string>();
+    const getMainWindow = () => send<{windowId: number; bounds: {windowState: WindowState}}>("Browser.getWindowForTarget", {targetId: main});
     const getMainState = async () => (await getMainWindow()).bounds.windowState;
-    const setState = async windowState => {
+    const setState = async (windowState: WindowState) => {
         const {windowId} = await getMainWindow();
         await send("Browser.setWindowBounds", {windowId, bounds: {windowState}});
     };
@@ -98,16 +120,16 @@ export function createWindows(send) {
         async keepMainActive() {
             if (isKeptActive) return;
             // Chrome stops drawing in a minimized window, and the pop-out windows with it, unless the page acts as if it has the focus.
-            const {sessionId} = await send("Target.attachToTarget", {targetId: main, flatten: true});
+            const {sessionId} = await send<{sessionId: string}>("Target.attachToTarget", {targetId: main, flatten: true});
             await send("Emulation.setFocusEmulationEnabled", {enabled: true}, sessionId);
             isKeptActive = true;
         },
-        onEvent(method, params) {
-            if (method === "Target.targetCreated" && params.targetInfo.type === "page") {
+        onEvent(method: string, params: TargetEvent) {
+            if (method === "Target.targetCreated" && params.targetInfo?.type === "page") {
                 const {targetId, openerId} = params.targetInfo;
                 if (!main) main = targetId;
                 else if (openerId === main) popouts.add(targetId);
-            } else if (method === "Target.targetDestroyed") {
+            } else if (method === "Target.targetDestroyed" && params.targetId) {
                 if (params.targetId === main) {
                     // Without the main window, CARTA is closed. On macOS, Chrome would go on without windows.
                     send("Browser.close").catch(() => {});
@@ -120,11 +142,11 @@ export function createWindows(send) {
 }
 
 /** Opens the address, and calls `onExit` when this Chrome closes. */
-export async function openChrome(address, onExit) {
+export async function openChrome(address: string, onExit: () => void) {
     const command = findChrome();
     const profile = mkdtempSync(join(tmpdir(), "carta-mcp-chrome-"));
     const chrome = spawn(command, getChromeArguments(address, profile), {stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"]});
-    const exited = new Promise(done => {
+    const exited = new Promise<unknown>(done => {
         chrome.once("exit", done);
         chrome.once("error", done);
     }).then(() => {
@@ -135,8 +157,8 @@ export async function openChrome(address, onExit) {
         }
         onExit();
     });
-    let windows;
-    const send = createCdp(chrome.stdio[3], chrome.stdio[4], (method, params) => windows.onEvent(method, params));
+    let windows: ReturnType<typeof createWindows>;
+    const send = createCdp(chrome.stdio[3] as Writable, chrome.stdio[4] as Readable, (method, params) => windows.onEvent(method, params));
     windows = createWindows(send);
     const close = async () => {
         send("Browser.close").catch(() => {});
@@ -148,7 +170,9 @@ export async function openChrome(address, onExit) {
         await send("Target.setDiscoverTargets", {discover: true});
     } catch (error) {
         await close();
-        throw new Error(`Cannot open ${command}: ${error.message}`);
+        throw new Error(`Cannot open ${command}: ${getMessage(error)}`);
     }
     return {...windows, close};
 }
+
+export type Browser = Awaited<ReturnType<typeof openChrome>>;

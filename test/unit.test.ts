@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
+import type {AddressInfo, Server} from "node:net";
 import {cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
@@ -7,14 +8,17 @@ import {PassThrough} from "node:stream";
 import test, {after} from "node:test";
 
 // Lists made by the tests go to a temporary folder.
-process.env.CARTA_API_FOLDER = mkdtempSync(join(tmpdir(), "carta-mcp-api-"));
-cpSync(new URL("../api/6.0.0.txt", import.meta.url), join(process.env.CARTA_API_FOLDER, "6.0.0.txt"));
-after(() => rmSync(process.env.CARTA_API_FOLDER, {recursive: true}));
-const {searchApi} = await import("../api-search.mjs");
-import {describeBuilds, markInUse, parseWorktrees, pickBuild} from "../builds.mjs";
-import {callScripting, findFreePort, parsePorts} from "../client.mjs";
-import {createCdp, createWindows, getChromeArguments} from "../browser.mjs";
-import {checkSyntax, getLayoutSnippet, getPopoutSnippet, parseBackendOutput, shorten, wrapSnippet} from "../carta.mjs";
+const apiFolder = mkdtempSync(join(tmpdir(), "carta-mcp-api-"));
+process.env.CARTA_API_FOLDER = apiFolder;
+cpSync(new URL("../api/6.0.0.txt", import.meta.url), join(apiFolder, "6.0.0.txt"));
+after(() => rmSync(apiFolder, {recursive: true}));
+const {searchApi} = await import("../api-search.ts");
+import {type Build, describeBuilds, markInUse, parseWorktrees, pickBuild} from "../builds.ts";
+import {callScripting, findFreePort, parsePorts} from "../client.ts";
+import {createCdp, createWindows, getChromeArguments} from "../browser.ts";
+import {checkSyntax, getLayoutSnippet, getPopoutSnippet, parseBackendOutput, shorten, wrapSnippet} from "../carta.ts";
+
+const listen = (server: Server, host: string) => new Promise<void>(done => server.listen(0, host, done));
 
 test("reads the URL, token and newest session from the log", () => {
     const log = "[info] CARTA is accessible at http://127.0.0.1:3002/?token=abc\nSession 11 [127.0.0.1] Connected. Num sessions: 1\nSession 22 [127.0.0.1] Connected.\n";
@@ -28,10 +32,10 @@ test("rejects code that does not compile, including code that closes the wrapper
     checkSyntax("return await 1");
 });
 
-async function run(code) {
-    let draft;
-    const app = {snippetStore: {setSnippetString: value => (draft = value)}};
-    const AsyncFunction = (async () => {}).constructor;
+async function run(code: string) {
+    let draft: string | undefined;
+    const app: {__cartaMcp?: {id: string; ok: boolean; value?: string | null; error?: string}; snippetStore: object} = {snippetStore: {setSnippetString: (value: string) => (draft = value)}};
+    const AsyncFunction = (async () => {}).constructor as FunctionConstructor;
     await assert.rejects(new AsyncFunction("app", wrapSnippet(code, "id", 'my "draft"'))(app), /expected/);
     return {...app.__cartaMcp, draft};
 }
@@ -69,8 +73,8 @@ test("sends the token and explains errors", async () => {
             response.writeHead(status).end(JSON.stringify(seen.body.action === "bad" ? {success: false, message: "no such action"} : {success: true, response: 5}));
         });
     });
-    await new Promise(done => server.listen(0, "127.0.0.1", done));
-    const target = {url: `http://127.0.0.1:${server.address().port}`, token: "abc", sessionId: 7};
+    await listen(server, "127.0.0.1");
+    const target = {url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, token: "abc", sessionId: 7};
     try {
         assert.equal(await callScripting(target, "a", "b", [1], 2000), 5);
         assert.deepEqual(seen, {path: "/api/scripting/action", authorization: "Bearer abc", body: {session_id: 7, path: "a", action: "b", parameters: [1], async: false}});
@@ -88,7 +92,7 @@ test("makes the list for another version from its tag", () => {
     const result = searchApi("openFile", "5.1.0");
     assert.match(result, /AppStore: async openFile\(/);
     assert.doesNotMatch(result, /Note:/);
-    assert.ok(existsSync(join(process.env.CARTA_API_FOLDER, "5.1.0.txt")));
+    assert.ok(existsSync(join(apiFolder, "5.1.0.txt")));
 });
 
 test("uses the newest list, with a note, for a version without a tag", () => {
@@ -97,7 +101,7 @@ test("uses the newest list, with a note, for a version without a tag", () => {
     }
 });
 
-const build = (names, extra = {}) => ({names, path: `/w/${names[0]}`, commit: "0123456789abcdef", folder: `/w/${names[0]}/build`, time: 0, isOld: false, ...extra});
+const build = (names: string[], extra: Partial<Build> = {}): Build => ({names, path: `/w/${names[0]}`, commit: "0123456789abcdef", folder: `/w/${names[0]}/build`, time: 0, isOld: false, ...extra});
 
 test("reads worktrees, with and without a branch", () => {
     const output = "worktree /a b\nHEAD 12ab\nbranch refs/heads/kc/x\n\nworktree /c\nHEAD 34cd\ndetached\n\nworktree /bare\nbare\n";
@@ -109,7 +113,7 @@ test("reads worktrees, with and without a branch", () => {
 
 test("picks a build by branch, folder, link or part of a name", () => {
     const builds = [build(["dev", "carta-frontend"]), build(["dev-5cb", "dev-current"]), build(["kc/3109_limit", "3109_limit"]), build(["kc/3109_other"], {folder: undefined}), build(["kc/new"], {folder: undefined})];
-    const pick = query => pickBuild(builds, query, "frontend").names[0];
+    const pick = (query: string) => pickBuild(builds, query, "frontend").names[0];
     assert.equal(pick("dev"), "dev");
     assert.equal(pick("dev-current"), "dev-5cb");
     assert.equal(pick("KC/3109_limit"), "kc/3109_limit");
@@ -135,7 +139,7 @@ test("marks a build while it is used", () => {
 
 test("reads Chrome messages that arrive in pieces", async () => {
     const [input, output] = [new PassThrough(), new PassThrough()];
-    const events = [];
+    const events: unknown[] = [];
     const send = createCdp(input, output, (method, params) => events.push([method, params]));
     const first = send("A", {x: 1});
     const second = send("B");
@@ -151,14 +155,14 @@ test("reads Chrome messages that arrive in pieces", async () => {
 });
 
 test("shows a minimized main window again when the last pop-out window closes", async () => {
-    let calls = [];
+    let calls: string[] = [];
     let windowState = "minimized";
-    const windows = createWindows(async (method, params) => {
+    const windows = createWindows(async <Result>(method: string, params?: {bounds?: {windowState: string}}) => {
         calls.push(params?.bounds?.windowState ?? method);
-        return {windowId: 1, bounds: {windowState}};
+        return {windowId: 1, bounds: {windowState}} as Result;
     });
-    const create = (targetId, openerId, type = "page") => windows.onEvent("Target.targetCreated", {targetInfo: {targetId, openerId, type}});
-    const destroy = async targetId => {
+    const create = (targetId: string, openerId?: string, type = "page") => windows.onEvent("Target.targetCreated", {targetInfo: {targetId, openerId, type}});
+    const destroy = async (targetId: string) => {
         windows.onEvent("Target.targetDestroyed", {targetId});
         await new Promise(setImmediate);
     };
@@ -199,8 +203,8 @@ test("makes a pop-out snippet that compiles for any name", () => {
 test("skips a port that a program uses on all addresses or on this computer only", async () => {
     for (const host of ["0.0.0.0", "127.0.0.1"]) {
         const server = createServer();
-        await new Promise(done => server.listen(0, host, done));
-        const {port} = server.address();
+        await listen(server, host);
+        const {port} = server.address() as AddressInfo;
         try {
             assert.ok((await findFreePort(port, 50)) > port, host);
             await assert.rejects(findFreePort(port, 1), /No free port/);
@@ -220,7 +224,7 @@ test("looks up several topics in one call, and gives the closest lines", () => {
 });
 
 test("saves the list of a commit, and uses it the next time", async () => {
-    const saved = join(process.env.CARTA_API_FOLDER, "commits");
+    const saved = join(apiFolder, "commits");
     mkdirSync(saved, {recursive: true});
     writeFileSync(join(saved, "abc123.txt"), "AppStore: fromCache()\n");
     assert.equal(searchApi("fromCache", undefined, {path: "/nowhere", commit: "abc123"}), "AppStore: fromCache()");

@@ -4,15 +4,28 @@ import {existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from "n
 import {createRequire} from "node:module";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
+import type {Node, SignatureDeclarationBase} from "typescript";
 
 const require = createRequire(import.meta.url);
+
+/** A commit, and a clone or worktree that has it. */
+export interface Commit {
+    path: string;
+    commit: string;
+}
+
+export interface ApiList {
+    lines: string[];
+    /** Says when the list is for another version. */
+    note: string;
+}
 
 const FOLDER = process.env.CARTA_API_FOLDER ?? fileURLToPath(new URL("api", import.meta.url));
 const CACHE = join(FOLDER, "commits");
 const REPOSITORY = process.env.CARTA_FRONTEND_REPOSITORY ?? fileURLToPath(new URL("../carta-frontend", import.meta.url));
 
 /** Reads many files of a commit with one git process, which is much faster than one for each file. */
-function readFiles(repository, ref, files) {
+function readFiles(repository: string, ref: string, files: string[]): string[] {
     const input = files.map(file => `${ref}:${file}\n`).join("");
     const output = execFileSync("git", ["-C", repository, "cat-file", "--batch"], {input, maxBuffer: 1 << 28, stdio: ["pipe", "pipe", "ignore"]});
     let position = 0;
@@ -30,24 +43,24 @@ function readFiles(repository, ref, files) {
  * Lists the public members of the frontend's stores, one line each. It reads the source from git,
  * so the checkout does not change and needs no installed packages.
  */
-export function makeApiList(ref, repository = REPOSITORY) {
+export function makeApiList(ref: string, repository = REPOSITORY): string[] {
     // Loading the parser is slow, and most searches do not need it.
-    const ts = require("typescript");
-    const git = (...args) => execFileSync("git", ["-C", repository, ...args], {encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"]});
+    const ts = require("typescript") as typeof import("typescript");
+    const git = (...args: string[]) => execFileSync("git", ["-C", repository, ...args], {encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"]});
     const files = git("ls-tree", "-r", "--name-only", ref, "src/stores")
         .split("\n")
         .filter(file => /\.tsx?$/.test(file) && !/\.test\.|\/index\.ts$/.test(file));
-    const lines = new Set();
+    const lines = new Set<string>();
 
     const sources = readFiles(repository, ref, files);
     for (const [index, file] of files.entries()) {
         const source = ts.createSourceFile(file, sources[index], ts.ScriptTarget.Latest, true);
-        const clean = node => node.getText(source).replace(/\s+/g, " ");
-        const signature = node => {
+        const clean = (node: Node) => node.getText(source).replace(/\s+/g, " ");
+        const signature = (node: SignatureDeclarationBase) => {
             const type = node.type ? `: ${clean(node.type)}` : "";
             return `(${node.parameters.map(clean).join(", ")})${type}`;
         };
-        const visit = node => {
+        const visit = (node: Node) => {
             if (ts.isClassDeclaration(node) && node.name) {
                 for (const member of node.members) {
                     const flags = ts.getCombinedModifierFlags(member);
@@ -77,10 +90,10 @@ export function makeApiList(ref, repository = REPOSITORY) {
     return [...lines].sort();
 }
 
-const buildLists = new Map();
+const buildLists = new Map<string, string[]>();
 
 /** Gives {lines, note} for a frontend build, from the commit of its worktree. */
-export function getBuildApiList({path, commit}) {
+export function getBuildApiList({path, commit}: Commit): ApiList {
     let lines = buildLists.get(commit);
     if (!lines) {
         const file = join(CACHE, `${commit}.txt`);
@@ -95,9 +108,9 @@ export function getBuildApiList({path, commit}) {
 }
 
 /** Gives {lines, note} for a version. The note says when the list is for another version. */
-export function getApiList(version) {
-    const known = /^\d+\.\d+\.\d+[\w.-]*$/.test(version ?? "");
-    const read = name => readFileSync(join(FOLDER, `${name}.txt`), "utf8").split("\n").filter(Boolean);
+export function getApiList(version?: string): ApiList {
+    const known = version !== undefined && /^\d+\.\d+\.\d+[\w.-]*$/.test(version);
+    const read = (name: string) => readFileSync(join(FOLDER, `${name}.txt`), "utf8").split("\n").filter(Boolean);
     if (known && existsSync(join(FOLDER, `${version}.txt`))) return {lines: read(version), note: ""};
     if (known) {
         try {
@@ -116,5 +129,6 @@ export function getApiList(version) {
         .map(file => file.slice(0, -4))
         .sort((a, b) => a.localeCompare(b, "en", {numeric: true}))
         .at(-1);
+    if (!newest) throw new Error("There is no list of functions in api/.");
     return {lines: read(newest), note: `Note: this list is for CARTA ${newest}, but CARTA is ${version ?? "an unknown version"}. Names may differ.\n`};
 }

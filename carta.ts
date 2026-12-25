@@ -1,50 +1,53 @@
 // Starts or connects to a local CARTA, and runs snippets in its browser session.
-import {execFile, spawn} from "node:child_process";
+import {type ChildProcess, execFile, spawn} from "node:child_process";
 import {randomUUID} from "node:crypto";
 import {existsSync, statSync} from "node:fs";
 import {homedir} from "node:os";
 import {join, resolve} from "node:path";
 import {promisify} from "node:util";
 
-import {findChrome, openChrome} from "./browser.mjs";
-import {describeBuild, findBuildByName, INSTALLED, markInUse} from "./builds.mjs";
-import {callScripting, findFreePort, findPorts} from "./client.mjs";
+import {type Browser, findChrome, openChrome} from "./browser.ts";
+import {describeBuild, type FinishedBuild, findBuildByName, INSTALLED, type Kind, markInUse} from "./builds.ts";
+import {callScripting, type Connection, findFreePort, findPorts, getMessage} from "./client.ts";
 
-const AsyncFunction = (async () => {}).constructor;
+const AsyncFunction = (async () => {}).constructor as FunctionConstructor;
 const START_TIMEOUT_MS = 40000;
 export const MAX_RESULT_CHARS = 4000;
 const IMAGE_VIEWER = "image-view";
 
-let connection; // {url, token, sessionId}
-let child;
-let running; // {key, frontend}: the builds of the child
-let browser; // the Chrome with pop-out windows, if carta_start opened one
+let connection: Connection | undefined;
+let child: ChildProcess | undefined;
+let running: {key: string; frontend?: FinishedBuild} | undefined; // the builds of the child
+let browser: Browser | undefined; // the Chrome with pop-out windows, if carta_start opened one
 
-const sleep = ms => new Promise(done => setTimeout(done, ms));
+/** Reads the connection again, since the events of the child change it. */
+const getConnection = () => connection;
+
+const sleep = (ms: number) => new Promise(done => setTimeout(done, ms));
 
 /** Reads the URL, the token and the newest session ID from the backend's log. */
-export function parseBackendOutput(text) {
+export function parseBackendOutput(text: string): Partial<Connection> {
     const plain = text.replace(/\x1b\[[0-9;]*m/g, "");
     const address = /CARTA is accessible at (http:\/\/\S+)/.exec(plain)?.[1];
     const sessions = [...plain.matchAll(/Session (\d+) \[[^\]]*\] Connected/g)];
-    const url = address && new URL(address);
+    const url = address ? new URL(address) : undefined;
     return {
         url: url && `${url.origin}${url.pathname.replace(/\/+$/, "")}`,
         token: url?.searchParams.get("token") ?? undefined,
-        sessionId: sessions.length ? Number(sessions.at(-1)[1]) : undefined
+        sessionId: sessions.length ? Number(sessions[sessions.length - 1][1]) : undefined
     };
 }
 
 const APP = "/Applications/CARTA.app/Contents/Resources/app";
 
-function findCarta() {
+function findCarta(): string {
     if (process.env.CARTA_EXECUTABLE) return process.env.CARTA_EXECUTABLE;
     // Claude Desktop starts servers with a short PATH, without Homebrew.
     return [`${APP}/carta-backend/bin/carta.sh`, "/opt/homebrew/bin/carta", "/usr/local/bin/carta", "/usr/bin/carta"].find(existsSync) ?? "carta";
 }
 
 /** Gives the command for a backend and a frontend build. Without a build, it uses the installed one. */
-export function getLaunch(backend, frontend) {
+export function getLaunch(backend?: FinishedBuild, frontend?: FinishedBuild): {command: string; options: string[]; env: NodeJS.ProcessEnv} {
     if (!backend && !frontend) return {command: findCarta(), options: [], env: {}};
     if ((!backend || !frontend) && !existsSync(APP)) throw new Error("CARTA.app is not installed, so choose both a backend and a frontend build.");
     return {
@@ -62,7 +65,8 @@ export async function stopCarta() {
     browser = undefined;
     await opened?.close();
     if (!stopped) return "No CARTA started here is running.";
-    const signal = name => {
+    const signal = (name: NodeJS.Signals) => {
+        if (!stopped.pid) return;
         try {
             // The carta command is a shell script, so signal its whole process group.
             process.kill(-stopped.pid, name);
@@ -79,7 +83,7 @@ export async function stopCarta() {
 }
 
 /** The start of a snippet that works with the tabs and the pop-out windows of one widget type. */
-export const getTabsCode = type => `const type = ${JSON.stringify(type)};
+export const getTabsCode = (type: string) => `const type = ${JSON.stringify(type)};
 const findTabs = () => {
     const tabs = [];
     app.layoutStore.layoutModel?.visitNodes(node => {
@@ -93,7 +97,7 @@ const findPopout = () => findTabs().filter(tab => tab.isPoppedOut()).map(getWind
 `;
 
 /** Gives the snippet that pops out a widget, or brings its window to the front. It gives back false if the widget cannot pop out. */
-export function getPopoutSnippet(type) {
+export function getPopoutSnippet(type: string): string {
     return `${getTabsCode(type)}const {widgetsStore} = app;
 const waitUntilPopped = async () => {
     for (let i = 0; i < 30 && !findPopout(); i++) await new Promise(done => setTimeout(done, 100));
@@ -132,7 +136,7 @@ for (const id of others) {
 export const getBrowser = () => browser;
 
 /** Shows the image viewer in the main window, or any other widget in a window of its own. */
-async function showWidget(type) {
+async function showWidget(browser: Browser, type: string): Promise<string> {
     await browser.keepMainActive();
     if (type === IMAGE_VIEWER) {
         // The user may have popped it out with its button.
@@ -145,15 +149,22 @@ async function showWidget(type) {
     return `"${type}" is in a pop-out window. Closing that window puts it back in the main window.`;
 }
 
-export async function startCarta({folder = homedir(), backend, frontend, popout} = {}) {
-    const choose = (kind, name) => (name && name !== INSTALLED ? findBuildByName(kind, name) : undefined);
+export interface StartOptions {
+    folder?: string;
+    backend?: string;
+    frontend?: string;
+    popout?: string;
+}
+
+export async function startCarta({folder = homedir(), backend, frontend, popout}: StartOptions = {}): Promise<string> {
+    const choose = (kind: Kind, name?: string) => (name && name !== INSTALLED ? findBuildByName(kind, name) : undefined);
     const builds = {backend: choose("backend", backend), frontend: choose("frontend", frontend)};
     const key = JSON.stringify([builds.backend?.folder, builds.frontend?.folder]);
     if (child) {
         if (key === running?.key || (!backend && !frontend)) {
             const state = `CARTA is already running (session ${connection?.sessionId}).`;
             if (!popout) return state;
-            return `${state}\n${browser ? await showWidget(popout) : "It is open in the usual browser. To use pop-out windows, call carta_stop first."}`;
+            return `${state}\n${browser ? await showWidget(browser, popout) : "It is open in the usual browser. To use pop-out windows, call carta_stop first."}`;
         }
         await stopCarta();
     }
@@ -161,7 +172,7 @@ export async function startCarta({folder = homedir(), backend, frontend, popout}
     if (!existsSync(cwd) || !statSync(cwd).isDirectory()) throw new Error(`Not a folder: ${cwd}`);
 
     if (popout) findChrome(); // fails before CARTA starts
-    const extra = process.env.CARTA_ARGS ? JSON.parse(process.env.CARTA_ARGS) : [];
+    const extra: string[] = process.env.CARTA_ARGS ? JSON.parse(process.env.CARTA_ARGS) : [];
     const hasPort = extra.some(option => /^(--port|-p)(=|$)/.test(option));
     const port = hasPort ? [] : ["--port", String(await findFreePort())];
     // Scripting can run any code in the CARTA page, so listen on this machine only, and write no files.
@@ -172,14 +183,15 @@ export async function startCarta({folder = homedir(), backend, frontend, popout}
     child = started;
     running = {key, frontend: builds.frontend};
     connection = undefined;
-    const unmark = started.pid ? [builds.backend, builds.frontend].filter(Boolean).map(build => markInUse(build.folder, started.pid)) : [];
+    const {pid} = started;
+    const unmark = pid ? [builds.backend, builds.frontend].filter(build => build !== undefined).map(build => markInUse(build.folder, pid)) : [];
 
     let output = "";
-    let failure;
+    let failure: string | undefined;
     let hasOpened = false;
-    const openPopoutBrowser = async found => {
+    const openPopoutBrowser = async (found: Partial<Connection>) => {
         try {
-            let opened;
+            let opened: Browser | undefined;
             opened = await openChrome(`${found.url}/${found.token ? `?token=${found.token}` : ""}`, () => {
                 // The images and widgets were in the page, so nothing is left to use.
                 if (!opened || browser !== opened) return;
@@ -189,10 +201,10 @@ export async function startCarta({folder = homedir(), backend, frontend, popout}
             if (child === started) browser = opened;
             else await opened.close();
         } catch (error) {
-            failure ??= error.message;
+            failure ??= getMessage(error);
         }
     };
-    const read = chunk => {
+    const read = (chunk: Buffer) => {
         output = (output + chunk).slice(-200000);
         const found = parseBackendOutput(output);
         if (popout && found.url && !hasOpened) {
@@ -201,7 +213,9 @@ export async function startCarta({folder = homedir(), backend, frontend, popout}
         }
         // Follow page reloads: each reload logs a new session.
         if (child === started && found.sessionId) {
-            connection = {url: found.url ?? connection?.url, token: found.token ?? connection?.token, sessionId: found.sessionId};
+            const url = found.url ?? connection?.url;
+            if (!url) return;
+            connection = {url, token: found.token ?? connection?.token, sessionId: found.sessionId};
         }
     };
     const forget = () => {
@@ -230,17 +244,18 @@ export async function startCarta({folder = homedir(), backend, frontend, popout}
             await stopCarta();
             throw new Error(failure);
         }
-        if (connection?.url && (!popout || browser)) {
+        const current = getConnection();
+        if (current && (!popout || browser)) {
             await waitUntilReady();
-            const parts = [`CARTA started${canWrite ? "" : " in read-only mode"} (session ${connection.sessionId}).`];
+            const parts = [`CARTA started${canWrite ? "" : " in read-only mode"} (session ${getConnection()?.sessionId}).`];
             if (backend || frontend) {
-                for (const kind of ["backend", "frontend"]) parts.push(`${kind}: ${builds[kind] ? describeBuild(builds[kind]) : INSTALLED}`);
+                for (const [kind, build] of Object.entries(builds)) parts.push(`${kind}: ${build ? describeBuild(build) : INSTALLED}`);
             }
             // A backend and a frontend that do not fit together show an alert, such as for the ICD version.
             const alert = await runSnippet("return app.alertStore.alertVisible ? String(app.alertStore.alertText) : null").catch(() => null);
             if (alert && alert !== "null") parts.push(`CARTA shows an alert: ${JSON.parse(alert)}`);
-            if (popout) await runSnippet(getLayoutSnippet()).catch(error => parts.push(`Cannot close the other widgets: ${error.message}`));
-            if (popout) parts.push(await showWidget(popout).catch(error => `Cannot pop out "${popout}": ${error.message}`));
+            if (popout) await runSnippet(getLayoutSnippet()).catch(error => parts.push(`Cannot close the other widgets: ${getMessage(error)}`));
+            if (popout && browser) parts.push(await showWidget(browser, popout).catch(error => `Cannot pop out "${popout}": ${getMessage(error)}`));
             return parts.join("\n");
         }
         await sleep(200);
@@ -249,7 +264,7 @@ export async function startCarta({folder = homedir(), backend, frontend, popout}
     throw new Error("CARTA started, but no browser session connected in time.");
 }
 
-export async function connectCarta(sessionId, port) {
+export async function connectCarta(sessionId: number, port?: number): Promise<string> {
     const ports = await findPorts();
     const matches = port ? ports.filter(p => p === port) : ports;
     if (matches.length !== 1) {
@@ -266,18 +281,18 @@ export async function connectCarta(sessionId, port) {
     return `Connected to CARTA on port ${matches[0]}.`;
 }
 
-async function callAction(path, action, parameters = [], timeoutMs = 30000) {
+async function callAction(path: string, action: string, parameters: unknown[] = [], timeoutMs = 30000): Promise<unknown> {
     if (!connection) throw new Error("Not connected to CARTA. Call carta_start first.");
     return callScripting(connection, path, action, parameters, timeoutMs);
 }
 
-const getValue = (target, variable) => callAction("", "fetchParameter", [{macroTarget: target, macroVariable: variable}]);
+const getValue = (target: string, variable: string) => callAction("", "fetchParameter", [{macroTarget: target, macroVariable: variable}]);
 
 /** Gives the chosen frontend build, when the connection is to the CARTA that uses it. */
 export const getFrontendBuild = () => (connection?.isExternal ? undefined : running?.frontend);
 
 /** Gives the version of the open page, or of the installed CARTA when none is open. */
-export async function getVersion() {
+export async function getVersion(): Promise<string | undefined> {
     if (connection) {
         const version = await getValue("", "frontendVersion").catch(() => undefined);
         if (version) return String(version).replace(/^v/, "");
@@ -310,7 +325,7 @@ async function waitUntilReady(timeoutMs = 15000) {
  * It ends with an error on purpose: after a success CARTA saves the code as the _previous snippet,
  * which would replace the user's own, and would show an alert in read-only mode.
  */
-export function wrapSnippet(code, id, draft) {
+export function wrapSnippet(code: string, id: string, draft: string): string {
     return `app.snippetStore.setSnippetString(${JSON.stringify(draft)});
 const describe = (key, v) => {
     if (typeof v === "function") return undefined;
@@ -332,25 +347,28 @@ ${code}
 throw new Error("carta-mcp: finished; this message is expected");`;
 }
 
-export function checkSyntax(code) {
+export function checkSyntax(code: string): void {
     try {
         new AsyncFunction(code); // compiles the code without running it
     } catch (error) {
-        throw new Error(`${error.name}: ${error.message}`);
+        throw new Error(error instanceof Error ? `${error.name}: ${error.message}` : String(error));
     }
 }
 
-let queue = Promise.resolve();
+/** What the wrapped snippet leaves in the page. */
+type SnippetResult = {id: string; ok: true; value: string | null} | {id: string; ok: false; error: string};
+
+let queue: Promise<unknown> = Promise.resolve();
 
 /** Runs one snippet at a time. Returns the JSON text of its return value, or null. */
-export function runSnippet(code, timeoutMs = 120000) {
+export function runSnippet(code: string, timeoutMs = 120000): Promise<string | null> {
     checkSyntax(code);
     const run = queue.then(async () => {
         const id = randomUUID();
-        const draft = (await getValue("snippetStore.activeSnippet", "code")) ?? "";
+        const draft = String((await getValue("snippetStore.activeSnippet", "code")) ?? "");
         await callAction("snippetStore", "setSnippetString", [wrapSnippet(code, id, draft)]);
         await callAction("snippetStore", "executeCurrentSnippet", [], timeoutMs);
-        const result = await getValue("", "__cartaMcp").catch(() => undefined);
+        const result = (await getValue("", "__cartaMcp").catch(() => undefined)) as SnippetResult | undefined;
         if (result?.id !== id) {
             await callAction("snippetStore", "setSnippetString", [draft]);
             throw new Error("CARTA did not run the snippet. Another snippet may still be running.");
@@ -362,12 +380,12 @@ export function runSnippet(code, timeoutMs = 120000) {
     return run;
 }
 
-export function shorten(text, limit = MAX_RESULT_CHARS) {
+export function shorten(text: string, limit = MAX_RESULT_CHARS): string {
     return text.length <= limit ? text : `${text.slice(0, limit)}… (${text.length} characters in all; return less)`;
 }
 
 /** Gives the view as a small JPEG in base64. */
-export async function captureView(width = 800) {
+export async function captureView(width = 800): Promise<string> {
     const value = await runSnippet(`
 await app.waitForImageData();
 const url = app.getImageDataUrl(app.isDarkTheme ? "black" : "white");
@@ -381,5 +399,5 @@ canvas.width = Math.round(image.width * scale);
 canvas.height = Math.round(image.height * scale);
 canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
 return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];`);
-    return JSON.parse(value);
+    return JSON.parse(value ?? "null") as string;
 }

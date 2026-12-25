@@ -15,7 +15,7 @@ git -C ../carta-frontend fetch --tags
 
 ## Install
 
-You need Node.js 20 or later. In this folder, run:
+You need Node.js 22.18 or later, which runs TypeScript without a build step. In this folder, run:
 
 ```bash
 npm ci
@@ -170,8 +170,9 @@ kept.
 
 ## Test
 
-`npm test` runs the unit tests. `npm run test:live -- <folder> <image file>` drives a real CARTA in
-a headless browser from `../carta_e2e_lite`, with a temporary home folder.
+`npm run check` checks the types. `npm test` runs the unit tests.
+`npm run test:live -- <folder> <image file>` drives a real CARTA in a headless browser from
+`../carta_e2e_lite`, with a temporary home folder.
 `npm run test:popout -- <folder> <image file> [backend] [frontend] [widget]` tests the pop-out
 windows in the installed Chrome, so windows appear for some seconds.
 
