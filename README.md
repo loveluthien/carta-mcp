@@ -15,7 +15,7 @@ git -C ../carta-frontend fetch --tags
 
 ## Install
 
-You need Node.js 20 or later. In this folder, run:
+You need Node.js 22.18 or later, which runs TypeScript without a build step. In this folder, run:
 
 ```bash
 npm ci
@@ -108,6 +108,26 @@ Start CARTA in /path/to/images, open image.fits, go to channel 40 and use the vi
 
 CARTA stops when the AI app stops the server, such as when it quits, if `carta_start` started it. Reloading the page is fine.
 
+## Pop-out windows
+
+Give `carta_start` a `popout`, such as `spectral-profiler`, to open that widget in its own window
+without an address bar. The main window stays in view, with only the image viewer in it. For example:
+"Start CARTA and show the spectral profiler in a pop-out window."
+
+- It needs Google Chrome or another Chromium browser. CARTA opens in a Chrome of its own, with a
+  temporary profile, so your tabs and settings are not used.
+- Call `carta_start` with another `popout` to add a window. With `image-view`, it opens only the main
+  window, and you can add pop-out windows later.
+- Closing a pop-out window puts its widget back in the main window.
+- The layout is for this session only. Your saved layouts and preferences stay as they are, but
+  CARTA does not change the layout when you open a file, even if your preferences ask for it.
+- The main window draws the pop-out windows, so it cannot be headless. You can minimize it, but
+  closing it stops CARTA. When you close the last pop-out window, a minimized main window comes back.
+- Dialogs, alerts and widget settings open in the main window. With a frontend that has
+  `app.dialogStore.popOutDialog` and `app.widgetsStore.popOutSettings`, Claude can show a dialog or
+  the settings of a widget in its own window.
+- The widgets need a frontend that has `app.widgetsStore.popOutWidget`. CARTA 6.0 does not have it.
+
 ## Testing branches
 
 `carta_start` takes a `backend` and a `frontend`: a branch, the folder name of a worktree, a link
@@ -132,7 +152,10 @@ CARTA_ALLOW_WRITE = "1"
 - `CARTA_WORKSPACE`: folder that holds the clones, if it is not the parent folder.
 - `CARTA_EXECUTABLE`: full path of the `carta` command. Without it, the server uses
   `/Applications/CARTA.app`, then a `carta` from Homebrew or in `/usr/local/bin`.
-- `CARTA_ARGS`: more CARTA options, as a JSON list, such as `["--port", "3010"]`.
+- `CARTA_CHROME`: full path of the Chrome for pop-out windows. Without it, the server looks for Google
+  Chrome, Chromium, Microsoft Edge and Brave.
+- `CARTA_ARGS`: more CARTA options, as a JSON list, such as `["--port", "3010"]`. Without a
+  port, the server uses the first free one from 3002.
 - `CARTA_AUTH_TOKEN`: needed for `carta_connect`. Start CARTA with the same variable and
   `--enable_scripting`.
 
@@ -147,8 +170,11 @@ kept.
 
 ## Test
 
-`npm test` runs the unit tests. `npm run test:live -- <folder> <image file>` drives a real CARTA in
-a headless browser from `../carta_e2e_lite`, with a temporary home folder.
+`npm run check` checks the types. `npm test` runs the unit tests.
+`npm run test:live -- <folder> <image file>` drives a real CARTA in a headless browser from
+`../carta_e2e_lite`, with a temporary home folder.
+`npm run test:popout -- <folder> <image file> [backend] [frontend] [widget]` tests the pop-out
+windows in the installed Chrome, so windows appear for some seconds.
 
 ## License
 

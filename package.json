@@ -6,15 +6,21 @@
   "license": "GPL-3.0-or-later",
   "main": "server.mjs",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "scripts": {
-    "test": "node --test test/unit.test.mjs",
-    "test:live": "node test/live.mjs"
+    "check": "tsc",
+    "test": "node --test test/unit.test.ts",
+    "test:live": "node test/live.ts",
+    "test:popout": "node test/popout.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "zod": "^4.6.7",
-    "typescript": "^5.9.3"
-  }
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8"
+  },
+  "type": "module"
 }
