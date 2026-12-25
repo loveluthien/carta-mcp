@@ -1,26 +1,47 @@
 // Makes and picks the list of store functions for a CARTA version. The lists are in api/<version>.txt.
 import {execFileSync} from "node:child_process";
 import {existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from "node:fs";
+import {createRequire} from "node:module";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
-import ts from "typescript";
+
+const require = createRequire(import.meta.url);
 
 const FOLDER = process.env.CARTA_API_FOLDER ?? fileURLToPath(new URL("api", import.meta.url));
+const CACHE = join(FOLDER, "commits");
 const REPOSITORY = process.env.CARTA_FRONTEND_REPOSITORY ?? fileURLToPath(new URL("../carta-frontend", import.meta.url));
+
+/** Reads many files of a commit with one git process, which is much faster than one for each file. */
+function readFiles(repository, ref, files) {
+    const input = files.map(file => `${ref}:${file}\n`).join("");
+    const output = execFileSync("git", ["-C", repository, "cat-file", "--batch"], {input, maxBuffer: 1 << 28, stdio: ["pipe", "pipe", "ignore"]});
+    let position = 0;
+    return files.map(() => {
+        // Each file is "<id> blob <size>", a line break, the content and a line break.
+        const end = output.indexOf(10, position);
+        const size = Number(output.toString("utf8", position, end).split(" ").at(-1));
+        if (!Number.isInteger(size)) throw new Error("git cannot read a source file");
+        position = end + 1 + size + 1;
+        return output.toString("utf8", end + 1, end + 1 + size);
+    });
+}
 
 /**
  * Lists the public members of the frontend's stores, one line each. It reads the source from git,
  * so the checkout does not change and needs no installed packages.
  */
 export function makeApiList(ref, repository = REPOSITORY) {
+    // Loading the parser is slow, and most searches do not need it.
+    const ts = require("typescript");
     const git = (...args) => execFileSync("git", ["-C", repository, ...args], {encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"]});
     const files = git("ls-tree", "-r", "--name-only", ref, "src/stores")
         .split("\n")
         .filter(file => /\.tsx?$/.test(file) && !/\.test\.|\/index\.ts$/.test(file));
     const lines = new Set();
 
-    for (const file of files) {
-        const source = ts.createSourceFile(file, git("show", `${ref}:${file}`), ts.ScriptTarget.Latest, true);
+    const sources = readFiles(repository, ref, files);
+    for (const [index, file] of files.entries()) {
+        const source = ts.createSourceFile(file, sources[index], ts.ScriptTarget.Latest, true);
         const clean = node => node.getText(source).replace(/\s+/g, " ");
         const signature = node => {
             const type = node.type ? `: ${clean(node.type)}` : "";
@@ -60,8 +81,17 @@ const buildLists = new Map();
 
 /** Gives {lines, note} for a frontend build, from the commit of its worktree. */
 export function getBuildApiList({path, commit}) {
-    if (!buildLists.has(commit)) buildLists.set(commit, makeApiList(commit, path));
-    return {lines: buildLists.get(commit), note: ""};
+    let lines = buildLists.get(commit);
+    if (!lines) {
+        const file = join(CACHE, `${commit}.txt`);
+        lines = existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : makeApiList(commit, path);
+        if (!existsSync(file)) {
+            mkdirSync(CACHE, {recursive: true});
+            writeFileSync(file, `${lines.join("\n")}\n`);
+        }
+        buildLists.set(commit, lines);
+    }
+    return {lines, note: ""};
 }
 
 /** Gives {lines, note} for a version. The note says when the list is for another version. */

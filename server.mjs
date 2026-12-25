@@ -85,8 +85,8 @@ For anything else use carta_api first.`,
 server.registerTool(
     "carta_api",
     {
-        description: "Find CARTA store functions and properties by name for carta_run. All words must match one line.",
-        inputSchema: {query: z.string().min(2).describe("For example: contour levels")},
+        description: "Find CARTA store functions and properties by name for carta_run. Look up everything you need in one call.",
+        inputSchema: {query: z.string().min(2).describe("Topics separated by commas, for example: contour levels, point region")},
         annotations: {readOnlyHint: true}
     },
     guard(async ({query}) => text(searchApi(query, await getVersion(), getFrontendBuild())))

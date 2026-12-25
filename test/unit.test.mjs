@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
-import {cpSync, existsSync, mkdtempSync, rmSync} from "node:fs";
+import {cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {PassThrough} from "node:stream";
@@ -50,7 +50,7 @@ test("shortens long results", () => {
 
 test("finds API lines", () => {
     assert.match(searchApi("openFile", "6.0.0"), /AppStore: async openFile\(path: string/);
-    assert.match(searchApi("nosuchfunctionname", "6.0.0"), /No match/);
+    assert.match(searchApi("nosuchfunctionname", "6.0.0"), /^No match for/);
 });
 
 test("reads ports once each, for IPv4 and IPv6", () => {
@@ -209,4 +209,19 @@ test("skips a port that a program uses on all addresses or on this computer only
         }
         assert.equal(await findFreePort(port, 1), port);
     }
+});
+
+test("looks up several topics in one call, and gives the closest lines", () => {
+    const [first, second] = searchApi("contour levels, addPointRegion", "6.0.0").split("\n\n");
+    assert.match(first, /ContourConfigStore/);
+    assert.match(second, /RegionSetStore: addPointRegion\(/);
+    assert.match(searchApi("addPointRegion zzzz", "6.0.0"), /^No line has all of .*Closest:\nRegionSetStore: addPointRegion/);
+    assert.match(searchApi("zzzz, openFile", "6.0.0"), /^No match for "zzzz".*\n\nAppStore/);
+});
+
+test("saves the list of a commit, and uses it the next time", async () => {
+    const saved = join(process.env.CARTA_API_FOLDER, "commits");
+    mkdirSync(saved, {recursive: true});
+    writeFileSync(join(saved, "abc123.txt"), "AppStore: fromCache()\n");
+    assert.equal(searchApi("fromCache", undefined, {path: "/nowhere", commit: "abc123"}), "AppStore: fromCache()");
 });
