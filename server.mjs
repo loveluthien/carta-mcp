@@ -27,7 +27,7 @@ server.registerTool(
             folder: z.string().optional().describe("Absolute starting folder for images"),
             backend: z.string().optional().describe("Branch or worktree to test, or part of its name. Default: installed"),
             frontend: z.string().optional().describe("The same, for the frontend"),
-            popout: z.string().optional().describe("Show only this widget, in its own window, such as image-view, spectral-profiler, stats or histogram. Call again to add one")
+            popout: z.string().optional().describe("Open this widget in its own window, such as spectral-profiler, stats or histogram. Call again to add one. The main window has only the image viewer: image-view opens that window alone")
         }
     },
     guard(async args => text(await startCarta(args)))

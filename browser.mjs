@@ -1,4 +1,4 @@
-// Opens CARTA in a Chrome of its own, and keeps its main window minimized while a widget is popped out.
+// Opens CARTA in a Chrome of its own, where widgets can pop out to their own windows.
 import {spawn} from "node:child_process";
 import {existsSync, mkdtempSync, rmSync} from "node:fs";
 import {homedir, tmpdir} from "node:os";
@@ -14,7 +14,7 @@ export function findChrome() {
         ...["/usr/bin", "/usr/local/bin", "/snap/bin"].flatMap(folder => LINUX_COMMANDS.map(name => join(folder, name)))
     ];
     const found = candidates.find(existsSync);
-    if (!found) throw new Error("Showing only a pop-out window needs Google Chrome. Set CARTA_CHROME to its full path.");
+    if (!found) throw new Error("Pop-out windows need Google Chrome. Set CARTA_CHROME to its full path.");
     return found;
 }
 
@@ -31,7 +31,7 @@ export function getChromeArguments(address, profile) {
         "--password-store=basic",
         // A pop-out window opens without a click.
         "--disable-popup-blocking",
-        // The minimized main window draws the pop-out windows, so it must keep its full speed.
+        // The main window draws the pop-out windows, so it must keep its full speed when it is covered or minimized.
         "--disable-background-timer-throttling",
         "--disable-backgrounding-occluded-windows",
         "--disable-renderer-backgrounding"
@@ -73,7 +73,7 @@ export function createCdp(input, output, onEvent) {
 /**
  * Follows the windows of CARTA. The first page is the main window, and a page that it opens is a
  * pop-out window. When the last pop-out window closes, its widget is back in the main window, so
- * that window is shown again.
+ * that window is shown again if its user minimized it.
  */
 export function createWindows(send) {
     let main;
@@ -85,19 +85,22 @@ export function createWindows(send) {
         const {windowId} = await getMainWindow();
         await send("Browser.setWindowBounds", {windowId, bounds: {windowState}});
     };
+    /** Shows a minimized main window. A maximized or full-screen one stays as it is. */
+    const showMain = async () => {
+        if ((await getMainState()) === "minimized") await setState("normal");
+    };
     return {
         countPopouts: () => popouts.size,
         getMainState,
-        async minimizeMain() {
-            if (!isKeptActive) {
-                // Chrome stops drawing in a minimized window, and the pop-out windows with it, unless the page acts as if it has the focus.
-                const {sessionId} = await send("Target.attachToTarget", {targetId: main, flatten: true});
-                await send("Emulation.setFocusEmulationEnabled", {enabled: true}, sessionId);
-                isKeptActive = true;
-            }
-            await setState("minimized");
-            // macOS reports the new state after its animation.
-            for (let i = 0; i < 20 && (await getMainState()) !== "minimized"; i++) await new Promise(done => setTimeout(done, 100));
+        setMainState: setState,
+        showMain,
+        /** Lets the pop-out windows go on when the main window is minimized. */
+        async keepMainActive() {
+            if (isKeptActive) return;
+            // Chrome stops drawing in a minimized window, and the pop-out windows with it, unless the page acts as if it has the focus.
+            const {sessionId} = await send("Target.attachToTarget", {targetId: main, flatten: true});
+            await send("Emulation.setFocusEmulationEnabled", {enabled: true}, sessionId);
+            isKeptActive = true;
         },
         onEvent(method, params) {
             if (method === "Target.targetCreated" && params.targetInfo.type === "page") {
@@ -109,7 +112,7 @@ export function createWindows(send) {
                     // Without the main window, CARTA is closed. On macOS, Chrome would go on without windows.
                     send("Browser.close").catch(() => {});
                 } else if (popouts.delete(params.targetId) && !popouts.size) {
-                    setState("normal").catch(() => {});
+                    showMain().catch(() => {});
                 }
             }
         }
@@ -147,5 +150,5 @@ export async function openChrome(address, onExit) {
         await close();
         throw new Error(`Cannot open ${command}: ${error.message}`);
     }
-    return {countPopouts: windows.countPopouts, getMainState: windows.getMainState, minimizeMain: windows.minimizeMain, close};
+    return {...windows, close};
 }

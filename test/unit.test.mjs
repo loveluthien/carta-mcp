@@ -14,7 +14,7 @@ const {searchApi} = await import("../api-search.mjs");
 import {describeBuilds, markInUse, parseWorktrees, pickBuild} from "../builds.mjs";
 import {callScripting, findFreePort, parsePorts} from "../client.mjs";
 import {createCdp, createWindows, getChromeArguments} from "../browser.mjs";
-import {checkSyntax, getPopoutSnippet, parseBackendOutput, shorten, wrapSnippet} from "../carta.mjs";
+import {checkSyntax, getLayoutSnippet, getPopoutSnippet, parseBackendOutput, shorten, wrapSnippet} from "../carta.mjs";
 
 test("reads the URL, token and newest session from the log", () => {
     const log = "[info] CARTA is accessible at http://127.0.0.1:3002/?token=abc\nSession 11 [127.0.0.1] Connected. Num sessions: 1\nSession 22 [127.0.0.1] Connected.\n";
@@ -150,11 +150,12 @@ test("reads Chrome messages that arrive in pieces", async () => {
     await assert.rejects(third, /Chrome was closed/);
 });
 
-test("shows the main window again when the last pop-out window closes", async () => {
-    const calls = [];
+test("shows a minimized main window again when the last pop-out window closes", async () => {
+    let calls = [];
+    let windowState = "minimized";
     const windows = createWindows(async (method, params) => {
         calls.push(params?.bounds?.windowState ?? method);
-        return {windowId: 1, bounds: {}};
+        return {windowId: 1, bounds: {windowState}};
     });
     const create = (targetId, openerId, type = "page") => windows.onEvent("Target.targetCreated", {targetInfo: {targetId, openerId, type}});
     const destroy = async targetId => {
@@ -171,7 +172,14 @@ test("shows the main window again when the last pop-out window closes", async ()
     await destroy("help");
     assert.deepEqual(calls, []);
     await destroy("b");
-    assert.deepEqual(calls, ["Browser.getWindowForTarget", "normal"]);
+    assert.equal(calls.at(-1), "normal");
+
+    // A main window in view keeps its size.
+    calls = [];
+    windowState = "maximized";
+    create("c", "main");
+    await destroy("c");
+    assert.deepEqual(calls, ["Browser.getWindowForTarget"]);
     await destroy("main");
     assert.equal(calls.at(-1), "Browser.close");
 });
@@ -185,6 +193,7 @@ test("opens Chrome without a debugging port", () => {
 
 test("makes a pop-out snippet that compiles for any name", () => {
     for (const type of ["image-view", '"); alert(1); ("']) checkSyntax(getPopoutSnippet(type));
+    checkSyntax(getLayoutSnippet());
 });
 
 test("skips a port that a program uses on all addresses or on this computer only", async () => {

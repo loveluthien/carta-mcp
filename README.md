@@ -108,21 +108,25 @@ Start CARTA in /path/to/images, open image.fits, go to channel 40 and use the vi
 
 CARTA stops when the AI app stops the server, such as when it quits, if `carta_start` started it. Reloading the page is fine.
 
-## Showing only a pop-out window
+## Pop-out windows
 
-Give `carta_start` a `popout`, such as `image-view`, to see only that widget, in its own window without
-an address bar. For example: "Start CARTA and show only the image viewer in a pop-out window."
+Give `carta_start` a `popout`, such as `spectral-profiler`, to open that widget in its own window
+without an address bar. The main window stays in view, with only the image viewer in it. For example:
+"Start CARTA and show the spectral profiler in a pop-out window."
 
 - It needs Google Chrome or another Chromium browser. CARTA opens in a Chrome of its own, with a
   temporary profile, so your tabs and settings are not used.
-- The main window draws the pop-out windows, so it cannot be closed or headless. It is minimized
-  instead: you see it for a moment at the start, and its icon stays in the Dock.
-- Dialogs, alerts and widget settings open in the main window. Click its icon to see them. With a
-  frontend that has `app.dialogStore.popOutDialog` and `app.widgetsStore.popOutSettings`, Claude can
-  show a dialog or the settings of a widget in its own window.
-- Call `carta_start` with another `popout` to add a window. When you close the last one, the main
-  window comes back. When you close the main window, CARTA stops.
-- CARTA 6.0 can pop out only `image-view`. Other widgets need a frontend that can pop them out.
+- Call `carta_start` with another `popout` to add a window. With `image-view`, it opens only the main
+  window, and you can add pop-out windows later.
+- Closing a pop-out window puts its widget back in the main window.
+- The layout is for this session only. Your saved layouts and preferences stay as they are, but
+  CARTA does not change the layout when you open a file, even if your preferences ask for it.
+- The main window draws the pop-out windows, so it cannot be headless. You can minimize it, but
+  closing it stops CARTA. When you close the last pop-out window, a minimized main window comes back.
+- Dialogs, alerts and widget settings open in the main window. With a frontend that has
+  `app.dialogStore.popOutDialog` and `app.widgetsStore.popOutSettings`, Claude can show a dialog or
+  the settings of a widget in its own window.
+- The widgets need a frontend that has `app.widgetsStore.popOutWidget`. CARTA 6.0 does not have it.
 
 ## Testing branches
 
@@ -168,7 +172,7 @@ kept.
 
 `npm test` runs the unit tests. `npm run test:live -- <folder> <image file>` drives a real CARTA in
 a headless browser from `../carta_e2e_lite`, with a temporary home folder.
-`npm run test:popout -- <folder> <image file> [backend] [frontend] [another widget]` tests the pop-out
+`npm run test:popout -- <folder> <image file> [backend] [frontend] [widget]` tests the pop-out
 windows in the installed Chrome, so windows appear for some seconds.
 
 ## License

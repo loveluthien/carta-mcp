@@ -13,11 +13,12 @@ import {callScripting, findFreePort, findPorts} from "./client.mjs";
 const AsyncFunction = (async () => {}).constructor;
 const START_TIMEOUT_MS = 40000;
 export const MAX_RESULT_CHARS = 4000;
+const IMAGE_VIEWER = "image-view";
 
 let connection; // {url, token, sessionId}
 let child;
 let running; // {key, frontend}: the builds of the child
-let browser; // the Chrome that shows only pop-out windows, if carta_start opened one
+let browser; // the Chrome with pop-out windows, if carta_start opened one
 
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 
@@ -103,45 +104,45 @@ if (popout) {
     popout.focus();
     return true;
 }
-const findFloating = () => widgetsStore.floatingWidgets.find(widget => widget.type === type);
-if (widgetsStore.popOutWidget) {
-    if (!findTabs().length && !findFloating()) widgetsStore.createFloatingWidgetOfType?.(type);
-    return widgetsStore.popOutWidget(type) && waitUntilPopped();
+// CARTA 6.0 has no such command.
+if (!widgetsStore.popOutWidget) return false;
+if (!findTabs().length && !widgetsStore.floatingWidgets.some(widget => widget.type === type)) widgetsStore.createFloatingWidgetOfType?.(type);
+return widgetsStore.popOutWidget(type) && waitUntilPopped();`;
 }
-// A frontend without that command, such as CARTA 6.0, has a button.
-if (findTabs().length) {
-    widgetsStore.selectDockedWidgetTab?.(type);
-    // The button of a tab that was just selected, or of a new page, takes a moment to appear.
-    for (let i = 0; i < 20; i++) {
-        const button = findTabs().map(tab => document.querySelector('[data-testid="' + CSS.escape(tab.getId()) + '-header-popout-button"]')).find(Boolean);
-        if (button) {
-            button.click();
-            return waitUntilPopped();
-        }
-        await new Promise(done => setTimeout(done, 100));
-    }
-    return false;
-}
-if (!findFloating()) widgetsStore.createFloatingWidgetOfType?.(type);
-const widget = findFloating();
-if (!widget) return false;
-widgetsStore.popoutFloatingWidget(widget);
-return waitUntilPopped();`;
-}
+
+/** Gives the snippet that leaves only the image viewer in the main window, for this session. It saves nothing. */
+export const getLayoutSnippet = () => `${getTabsCode(IMAGE_VIEWER)}const {layoutStore, preferenceStore, widgetsStore} = app;
+// CARTA applies the layout of the user's preferences after the page answers.
+for (let i = 0; i < 100 && !layoutStore.layoutModel; i++) await new Promise(done => setTimeout(done, 100));
+// Otherwise the file browser applies the layout that the preferences give for the axes of a file. Setting the map does not save it.
+preferenceStore.preferences.set("dynamicLayoutEnable", false);
+if (!findTabs().length) layoutStore.applyLayout("Default");
+widgetsStore.removeFloatingWidgets();
+const others = [];
+layoutStore.layoutModel.visitNodes(node => {
+    if (node.getType() === "tab" && node.getComponent() !== type) others.push(node.getId());
+});
+for (const id of others) {
+    // The same path as the close button of a tab, which also removes the widget.
+    const action = widgetsStore.onAction({type: "FlexLayout_DeleteTab", data: {node: id}});
+    if (action) layoutStore.layoutModel.doAction(action);
+}`;
 
 /** Gives the Chrome of the pop-out windows, for the live test. */
 export const getBrowser = () => browser;
 
-/** Pops out a widget, and minimizes the main window. The main window stays in view if that fails. */
-async function showOnlyPopout(type) {
-    const before = browser.countPopouts();
-    const canPopOut = (await runSnippet(getPopoutSnippet(type))) === "true";
-    for (let i = 0; canPopOut && browser && !browser.countPopouts() && i < 25; i++) await sleep(200);
-    if (!canPopOut || !browser?.countPopouts()) {
-        return `Cannot pop out "${type}": this widget does not exist or this frontend cannot pop it out.${before ? "" : " The main window is open instead."}`;
+/** Shows the image viewer in the main window, or any other widget in a window of its own. */
+async function showWidget(type) {
+    await browser.keepMainActive();
+    if (type === IMAGE_VIEWER) {
+        // The user may have popped it out with its button.
+        const isPoppedOut = (await runSnippet(`${getTabsCode(type)}const popout = findPopout();\npopout?.focus();\nreturn !!popout;`)) === "true";
+        if (isPoppedOut) return "The image viewer is in a pop-out window.";
+        await browser.showMain();
+        return "The image viewer is in the main window. Give popout another widget to open it in a window of its own.";
     }
-    await browser.minimizeMain();
-    return `"${type}" is in a pop-out window, and the main window is minimized. Closing the pop-out window shows the main window again.`;
+    if ((await runSnippet(getPopoutSnippet(type))) !== "true") return `Cannot pop out "${type}": this widget does not exist or this frontend cannot pop it out.`;
+    return `"${type}" is in a pop-out window. Closing that window puts it back in the main window.`;
 }
 
 export async function startCarta({folder = homedir(), backend, frontend, popout} = {}) {
@@ -152,7 +153,7 @@ export async function startCarta({folder = homedir(), backend, frontend, popout}
         if (key === running?.key || (!backend && !frontend)) {
             const state = `CARTA is already running (session ${connection?.sessionId}).`;
             if (!popout) return state;
-            return `${state}\n${browser ? await showOnlyPopout(popout) : "It is open in the usual browser. To show only a pop-out window, call carta_stop first."}`;
+            return `${state}\n${browser ? await showWidget(popout) : "It is open in the usual browser. To use pop-out windows, call carta_stop first."}`;
         }
         await stopCarta();
     }
@@ -237,9 +238,9 @@ export async function startCarta({folder = homedir(), backend, frontend, popout}
             }
             // A backend and a frontend that do not fit together show an alert, such as for the ICD version.
             const alert = await runSnippet("return app.alertStore.alertVisible ? String(app.alertStore.alertText) : null").catch(() => null);
-            const hasAlert = alert && alert !== "null";
-            if (hasAlert) parts.push(`CARTA shows an alert: ${JSON.parse(alert)}`);
-            if (popout) parts.push(hasAlert ? "The main window stays open, to show the alert." : await showOnlyPopout(popout).catch(error => `Cannot pop out "${popout}": ${error.message}`));
+            if (alert && alert !== "null") parts.push(`CARTA shows an alert: ${JSON.parse(alert)}`);
+            if (popout) await runSnippet(getLayoutSnippet()).catch(error => parts.push(`Cannot close the other widgets: ${error.message}`));
+            if (popout) parts.push(await showWidget(popout).catch(error => `Cannot pop out "${popout}": ${error.message}`));
             return parts.join("\n");
         }
         await sleep(200);
