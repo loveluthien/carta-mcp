@@ -103,10 +103,17 @@ Start CARTA in /path/to/images, open image.fits, go to channel 40 and use the vi
 | `carta_builds` | Lists the backend and frontend builds that can be tested |
 | `carta_connect` | Uses a CARTA that is already open |
 | `carta_run` | Runs a snippet, and gives back its return value or error |
-| `carta_api` | Finds function names, without reading the frontend source |
+| `carta_api` | Gives tested examples, and finds function names without reading the frontend source |
 | `carta_view` | Gives the AI a small picture of the image view |
 
 CARTA stops when the AI app stops the server, such as when it quits, if `carta_start` started it. Reloading the page is fine.
+
+## Recipes
+
+`recipes.ts` holds short examples for tasks that need several steps, such as a moment map or the
+statistics of a region. `carta_api` gives the one that fits, before the function names, so the AI
+needs fewer tries. To add one, write a snippet that runs as it is, with the words that people use for
+the task, and add a check of its result to `test/recipes.ts`. Run that test after a CARTA upgrade.
 
 ## Pop-out windows
 
@@ -173,6 +180,7 @@ kept.
 `npm run check` checks the types. `npm test` runs the unit tests.
 `npm run test:live -- <folder> <image file>` drives a real CARTA in a headless browser from
 `../carta_e2e_lite`, with a temporary home folder.
+`npm run test:recipes -- <folder> <cube>` runs every recipe the same way.
 `npm run test:popout -- <folder> <image file> [backend] [frontend] [widget]` tests the pop-out
 windows in the installed Chrome, so windows appear for some seconds.
 

@@ -14,6 +14,7 @@ cpSync(new URL("../api/6.0.0.txt", import.meta.url), join(apiFolder, "6.0.0.txt"
 after(() => rmSync(apiFolder, {recursive: true}));
 const {searchApi} = await import("../api-search.ts");
 import {type Build, describeBuilds, markInUse, parseWorktrees, pickBuild} from "../builds.ts";
+import {RECIPES} from "../recipes.ts";
 import {callScripting, findFreePort, parsePorts} from "../client.ts";
 import {createCdp, createWindows, getChromeArguments} from "../browser.ts";
 import {checkSyntax, getLayoutSnippet, getPopoutSnippet, parseBackendOutput, shorten, wrapSnippet} from "../carta.ts";
@@ -55,6 +56,32 @@ test("shortens long results", () => {
 test("finds API lines", () => {
     assert.match(searchApi("openFile", "6.0.0"), /AppStore: async openFile\(path: string/);
     assert.match(searchApi("nosuchfunctionname", "6.0.0"), /^No match for/);
+});
+
+test("gives the recipe for a task before the functions", () => {
+    const titles = (query: string) => [...searchApi(query, "6.0.0").matchAll(/^Tested example, (.*?)\. Change/gm)].map(match => match[1]);
+    const expected: Record<string, string> = {
+        "point region": "add regions",
+        "draw a circle": "add regions",
+        "spectral profile": "spectral profile of a region and its peak",
+        "z profile peak": "spectral profile of a region and its peak",
+        "region statistics": "statistics of a region",
+        rms: "statistics of a region",
+        histogram: "histogram of a region",
+        "contour levels": "contours",
+        "moment 0": "moment maps",
+        "pv image": "PV image",
+        "match two images": "open images together and match them",
+        "load catalog": "catalog on the image",
+        "import ds9 regions": "import regions from a file",
+        "velocity to channel": "channel of a velocity or frequency",
+        "ra dec": "go to a sky position",
+        "log scale": "color scale and range"
+    };
+    for (const [query, title] of Object.entries(expected)) assert.deepEqual(titles(query), [title], query);
+    assert.deepEqual(titles("addPointRegion, setChannel, openFile, animation"), [], "function names give only functions");
+    assert.deepEqual(titles("contours, contour levels"), ["contours"], "each recipe once");
+    assert.ok(RECIPES.every(({code}) => (checkSyntax(code), code.length < 1200)), "short code that compiles");
 });
 
 test("reads ports once each, for IPv4 and IPv6", () => {

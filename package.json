@@ -12,6 +12,7 @@
     "check": "tsc",
     "test": "node --test test/unit.test.ts",
     "test:live": "node test/live.ts",
+    "test:recipes": "node test/recipes.ts",
     "test:popout": "node test/popout.ts"
   },
   "dependencies": {

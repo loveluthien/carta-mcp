@@ -1,5 +1,6 @@
-// Searches the list of store functions and properties, so that Claude need not read it.
+// Searches the recipes, and the list of store functions and properties, so that the AI need not read them.
 import {type Commit, getApiList, getBuildApiList} from "./api-list.ts";
+import {findRecipe} from "./recipes.ts";
 
 /** Finds the lines for one topic. When no line has all the words, it gives those with the most. */
 function findLines(lines: string[], topic: string, limit: number): string {
@@ -16,11 +17,19 @@ function findLines(lines: string[], topic: string, limit: number): string {
     return partial + shown.join("\n") + (found.length > limit ? `\n(${found.length - limit} more; add a word)` : "");
 }
 
-/** Searches for one or more topics, separated by commas. They share the limit of lines. */
+/** Searches for one or more topics, separated by commas. They share the limit of lines. A recipe comes first, with fewer lines. */
 export function searchApi(query: string, version?: string, build?: Commit, limit = 20): string {
     const {lines, note} = build ? getBuildApiList(build) : getApiList(version);
     const topics = query.split(",").map(topic => topic.trim()).filter(Boolean).slice(0, 5);
     if (!topics.length) return "Give at least one word.";
     const each = Math.ceil(limit / topics.length);
-    return note + topics.map(topic => findLines(lines, topic, each)).join("\n\n");
+    const shown = new Set<string>();
+    const parts = topics.map(topic => {
+        const recipe = findRecipe(topic);
+        if (!recipe) return findLines(lines, topic, each);
+        if (shown.has(recipe.title)) return "";
+        shown.add(recipe.title);
+        return `Tested example, ${recipe.title}. Change its values:\n${recipe.code}\nMore:\n${findLines(lines, topic, Math.min(each, 5))}`;
+    });
+    return note + parts.filter(Boolean).join("\n\n");
 }
