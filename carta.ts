@@ -203,6 +203,17 @@ export function parseExtraOptions(text = process.env.CARTA_ARGS): string[] {
     return options;
 }
 
+/** Finds the frontend build of CARTA_FRONTEND, which carta_start uses when it gets no frontend. */
+function findDefaultFrontend(): FinishedBuild | undefined {
+    const name = process.env.CARTA_FRONTEND;
+    if (!name || name === INSTALLED) return undefined;
+    try {
+        return findBuildByName("frontend", name);
+    } catch (error) {
+        throw new Error(`Cannot use the CARTA_FRONTEND setting: ${getMessage(error)}`);
+    }
+}
+
 export function startCarta(options: StartOptions = {}): Promise<string> {
     const stopsBefore = stopCount;
     return inTurn(() => startInTurn(options, () => stopCount !== stopsBefore));
@@ -210,11 +221,12 @@ export function startCarta(options: StartOptions = {}): Promise<string> {
 
 async function startInTurn({folder, backend, frontend, popout}: StartOptions, isStopped: () => boolean): Promise<string> {
     const choose = (kind: Kind, name?: string) => (name && name !== INSTALLED ? findBuildByName(kind, name) : undefined);
-    const builds = {backend: choose("backend", backend), frontend: choose("frontend", frontend)};
-    const key = JSON.stringify([builds.backend?.folder, builds.frontend?.folder]);
     const cwd = resolve((folder ?? homedir()).replace(/^~(?=\/|$)/, homedir()));
     await session?.ending;
-    if (session && (key === session.key || (!backend && !frontend))) {
+    const isKept = session && !backend && !frontend;
+    const builds = {backend: choose("backend", backend), frontend: frontend || isKept ? choose("frontend", frontend) : findDefaultFrontend()};
+    const key = JSON.stringify([builds.backend?.folder, builds.frontend?.folder]);
+    if (session && (isKept || key === session.key)) {
         external = undefined;
         const lines = [`CARTA is already running (session ${session.connection?.sessionId}).`];
         if (folder && cwd !== session.folder) lines.push(`Its starting folder is still ${session.folder}. Files in other folders open with their full path. To change it, call carta_stop first.`);
@@ -298,7 +310,7 @@ async function startInTurn({folder, backend, frontend, popout}: StartOptions, is
         if (connection && (!popout || browser)) {
             await waitUntilReady(() => getSession()?.connection);
             const parts = [`CARTA started${canWrite ? "" : " in read-only mode"} (session ${started.connection?.sessionId}).`];
-            if (backend || frontend) {
+            if (builds.backend || builds.frontend) {
                 for (const [kind, build] of Object.entries(builds)) parts.push(`${kind}: ${build ? describeBuild(build) : INSTALLED}`);
             }
             // A backend and a frontend that do not fit together show an alert, such as for the ICD version.
@@ -337,8 +349,11 @@ async function callAction(path: string, action: string, parameters: unknown[] = 
 
 const getValue = (target: string, variable: string, connection?: Connection) => callAction("", "fetchParameter", [{macroTarget: target, macroVariable: variable}], 30000, connection);
 
-/** Gives the chosen frontend build, when the connection is to the CARTA that uses it. */
-export const getFrontendBuild = () => (external ? undefined : session?.frontend);
+/** Gives the frontend build that the snippets go to, or the default one before the start. */
+export function getFrontendBuild(): FinishedBuild | undefined {
+    if (external) return undefined;
+    return session ? session.frontend : findDefaultFrontend();
+}
 
 /** Gives the version of the open page, or of the installed CARTA when none is open. */
 export async function getVersion(): Promise<string | undefined> {

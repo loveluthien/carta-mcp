@@ -139,7 +139,8 @@ without an address bar. The main window stays in view, with only the image viewe
 
 `carta_start` takes a `backend` and a `frontend`: a branch, the folder name of a worktree, a link
 such as `dev-current`, or a part of a name that fits only one build. Without them it uses the
-installed CARTA. You can combine any two, such as an installed backend with a frontend branch.
+installed CARTA, or the frontend of `CARTA_FRONTEND`. You can combine any two, such as an installed
+backend with a frontend branch.
 
 It finds the clones `../carta-backend` and `../carta-frontend`, and their git worktrees. It uses
 builds that exist, and does not build anything. It says when a build is older than the last commit.
@@ -158,6 +159,9 @@ CARTA_ALLOW_WRITE = "1"
 - `CARTA_ALLOW_WRITE`: set to `"1"` to let CARTA save images, regions, layouts and settings.
 - `CARTA_WORKSPACE`: folder that holds the clones, for the builds and the function lists, if it is not
   the parent folder.
+- `CARTA_FRONTEND`: frontend build that `carta_start` uses when you do not name one, such as
+  `dev-current`. It takes the same names as `frontend` in [Testing branches](#testing-branches). Ask
+  for the `installed` frontend to use the one of CARTA.app.
 - `CARTA_EXECUTABLE`: full path of the `carta` command. Without it, the server uses
   `/Applications/CARTA.app`, then a `carta` from Homebrew or in `/usr/local/bin`.
 - `CARTA_CHROME`: full path of the Chrome for pop-out windows. Without it, the server looks for Google

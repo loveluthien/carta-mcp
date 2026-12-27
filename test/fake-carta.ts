@@ -8,6 +8,7 @@ const AsyncFunction = (async () => {}).constructor as FunctionConstructor;
 let code = "";
 const app: Record<string, any> = {
     port,
+    frontendFolder: process.argv.find(option => option.startsWith("--frontend_folder="))?.split("=")[1],
     alertStore: {isAlertVisible: true, alertText: "ICD versions differ"},
     snippetStore: {setSnippetString: (value: string) => (code = value)}
 };

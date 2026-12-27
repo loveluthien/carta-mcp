@@ -1,7 +1,7 @@
 // Tests starting, stopping and connecting with a fake CARTA.
 import assert from "node:assert/strict";
 import {execFileSync, spawn} from "node:child_process";
-import {constants, copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync} from "node:fs";
+import {constants, copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {after, afterEach, beforeEach, test} from "node:test";
@@ -18,11 +18,13 @@ for (const [repository, product] of [["carta-backend", "carta_backend"], ["carta
     mkdirSync(join(folder, repository, "build"), {recursive: true});
     git("init", "-b", "test");
     git("commit", "--allow-empty", "-m", "test");
-    writeFileSync(join(folder, repository, "build", product), "");
+    if (product === "carta_backend") symlinkSync(fake, join(folder, repository, "build", product));
+    else writeFileSync(join(folder, repository, "build", product), "");
 }
 process.env.FAKE_CARTA_LOG = log;
 delete process.env.CARTA_ARGS;
-const {connectCarta, runSnippet, startCarta, stopCarta} = await import("../carta.ts");
+delete process.env.CARTA_FRONTEND;
+const {connectCarta, getFrontendBuild, runSnippet, startCarta, stopCarta} = await import("../carta.ts");
 const {findFreePort} = await import("../client.ts");
 
 const sleep = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -39,6 +41,7 @@ const limit = {timeout: 15000};
 beforeEach(() => writeFileSync(log, ""));
 afterEach(async () => {
     delete process.env.CARTA_ARGS;
+    delete process.env.CARTA_FRONTEND;
     await stopCarta();
     getStarted().filter(isRunning).forEach(pid => process.kill(pid, "SIGKILL"));
 });
@@ -80,6 +83,20 @@ test("keeps CARTA when the options for another one are wrong", limit, async () =
     process.env.CARTA_ARGS = "--port 3010";
     await assert.rejects(startCarta({...others, folder}), /CARTA_ARGS must be a JSON list/);
     assert.equal(await runSnippet("return 1"), "1");
+});
+
+test("uses the frontend of CARTA_FRONTEND when none is named", limit, async () => {
+    const build = join(folder, "carta-frontend/build");
+    process.env.CARTA_FRONTEND = "test";
+    assert.equal(getFrontendBuild()?.folder, build, "for carta_api before the start");
+    assert.match(await startCarta({folder, backend: "test"}), /frontend: test \(/);
+    assert.equal(await runSnippet("return app.frontendFolder"), JSON.stringify(build));
+
+    process.env.CARTA_FRONTEND = "missing";
+    assert.match(await startCarta(), /already running/, "a running CARTA stays");
+    await stopCarta();
+    await assert.rejects(startCarta({folder, backend: "test"}), /CARTA_FRONTEND setting: No frontend worktree matches "missing"/);
+    assert.match(await startCarta({folder, backend: "test", frontend: "test"}), /frontend: test \(/, "a named one wins");
 });
 
 test("says that a running CARTA keeps its folder", limit, async () => {
