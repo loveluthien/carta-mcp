@@ -16,7 +16,7 @@ try {
     const started = await call("carta_start", {folder, backend, frontend});
     assert.equal(started.text.includes("read-only"), !canWrite);
     assert.doesNotMatch(started.text, /alert/);
-    assert.equal((await call("carta_run", {code: "return !!app.alertStore.alertVisible"})).text, "false");
+    assert.equal((await call("carta_run", {code: "return !!app.alertStore.isAlertVisible"})).text, "false");
     const opened = await call("carta_run", {
         code: `const f = await app.openFile(${JSON.stringify(folder)}, ${JSON.stringify(file)});
 f.setChannel(5); f.renderConfig.setColorMap("viridis"); f.renderConfig.setPercentileRank(99.5); f.setZoom(2); f.fitZoom();
@@ -34,7 +34,7 @@ return {channel: f.requiredChannel, colormap: f.renderConfig.colorMap, width: i.
     assert.equal((await call("carta_run", {code: "app.activeFrame.setChannel(0)"})).text, "ok");
     assert.equal((await call("carta_run", {code: "return app.snippetStore.activeSnippet.code"})).text, '""', "the draft must be restored");
     // A small save proves the mode: CARTA writes the file only when writing is allowed.
-    assert.equal((await call("carta_run", {code: "return !!app.alertStore.alertVisible"})).text, "false", "no alert after runs");
+    assert.equal((await call("carta_run", {code: "return !!app.alertStore.isAlertVisible"})).text, "false", "no alert after runs");
     const saved = await call("carta_run", {code: `await app.saveFile(${JSON.stringify(home)}, "saved.fits", 3, undefined, [0, 0, 1]); return app.alertStore.alertText ?? null`});
     if (!canWrite) assert.match(saved.text, /read-only/);
     assert.equal(existsSync(join(home, "saved.fits")), canWrite, "saved file");

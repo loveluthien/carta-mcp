@@ -6,6 +6,8 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import type {Node, SignatureDeclarationBase} from "typescript";
 
+import {WORKSPACE} from "./builds.ts";
+
 const require = createRequire(import.meta.url);
 
 /** A commit, and a clone or worktree that has it. */
@@ -21,8 +23,9 @@ export interface ApiList {
 }
 
 const FOLDER = process.env.CARTA_API_FOLDER ?? fileURLToPath(new URL("api", import.meta.url));
-const CACHE = join(FOLDER, "commits");
-const REPOSITORY = process.env.CARTA_FRONTEND_REPOSITORY ?? fileURLToPath(new URL("../carta-frontend", import.meta.url));
+// Raise the number when makeApiList gives other lines, so that saved lists are made again.
+const CACHE = join(FOLDER, "commits", "2");
+const REPOSITORY = process.env.CARTA_FRONTEND_REPOSITORY ?? join(WORKSPACE, "carta-frontend");
 
 /** Reads many files of a commit with one git process, which is much faster than one for each file. */
 function readFiles(repository: string, ref: string, files: string[]): string[] {
@@ -68,7 +71,7 @@ export function makeApiList(ref: string, repository = REPOSITORY): string[] {
                     const start = `${node.name.text}: ${flags & ts.ModifierFlags.Static ? "static " : ""}`;
                     const name = clean(member.name);
                     if (ts.isMethodDeclaration(member)) {
-                        lines.add(`${start}${member.asteriskToken ? "async " : ""}${name}${signature(member)}`);
+                        lines.add(`${start}${member.asteriskToken || flags & ts.ModifierFlags.Async ? "async " : ""}${name}${signature(member)}`);
                     } else if (ts.isGetAccessor(member)) {
                         lines.add(`${start}get ${name}${member.type ? `: ${clean(member.type)}` : ""}`);
                     } else if (ts.isPropertyDeclaration(member)) {

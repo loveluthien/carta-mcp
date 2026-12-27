@@ -29,7 +29,8 @@ export type FinishedBuild = Build & {folder: string; time: number};
 
 const isFinished = (build: Build): build is FinishedBuild => build.folder !== undefined;
 
-const WORKSPACE = process.env.CARTA_WORKSPACE ?? fileURLToPath(new URL("..", import.meta.url));
+/** The folder that holds the clones. */
+export const WORKSPACE = process.env.CARTA_WORKSPACE ?? fileURLToPath(new URL("..", import.meta.url));
 const REPOSITORIES = {backend: "carta-backend", frontend: "carta-frontend"};
 const PRODUCTS = {backend: "carta_backend", frontend: "index.html"};
 export const INSTALLED = "installed";
