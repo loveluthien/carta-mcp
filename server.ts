@@ -74,6 +74,7 @@ f.setChannel(n) // from 0; f.frameInfo.fileInfoExtended has width, height, depth
 f.renderConfig.setColorMap("viridis"); f.renderConfig.setPercentileRank(99.5)
 f.setZoom(2); f.setCenter(x, y); f.fitZoom()
 app.exportImage(1) // downloads a PNG
+await app.delay(0) // after a change, before reading values that depend on it
 CARTA is usually read-only: it cannot save images or regions to disk.
 For anything else use carta_api first.`,
         inputSchema: {code: z.string().describe("Body of an async function. Use return for a result.")},
@@ -88,7 +89,7 @@ For anything else use carta_api first.`,
 server.registerTool(
     "carta_api",
     {
-        description: "Find CARTA store functions and properties by name for carta_run. Look up everything you need in one call.",
+        description: "Get tested examples and find CARTA store functions and properties for carta_run. Look up everything you need in one call. Examples: regions, spectral or spatial profile, statistics, histogram, contours, moment maps, PV image, catalog, match images, import regions, velocity to channel, sky position, color scale.",
         inputSchema: {query: z.string().min(2).describe("Topics separated by commas, for example: contour levels, point region")},
         annotations: {readOnlyHint: true}
     },
