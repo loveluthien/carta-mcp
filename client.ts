@@ -7,8 +7,6 @@ export interface Connection {
     url: string;
     token?: string;
     sessionId: number;
-    /** The CARTA was open already, so this server did not start it. */
-    isExternal?: boolean;
 }
 
 export const getMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));

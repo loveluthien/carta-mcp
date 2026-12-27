@@ -1,23 +1,45 @@
 import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
 import {createServer} from "node:http";
 import type {AddressInfo, Server} from "node:net";
-import {cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
+import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {PassThrough} from "node:stream";
 import test, {after} from "node:test";
 
-// Lists made by the tests go to a temporary folder.
-const apiFolder = mkdtempSync(join(tmpdir(), "carta-mcp-api-"));
+import type {Build} from "../builds.ts";
+
+// Lists made by the tests go to a temporary folder, and come from a small carta-frontend there.
+const workspace = mkdtempSync(join(tmpdir(), "carta-mcp-api-"));
+const apiFolder = join(workspace, "api");
+process.env.CARTA_WORKSPACE = workspace;
 process.env.CARTA_API_FOLDER = apiFolder;
 cpSync(new URL("../api/6.0.0.txt", import.meta.url), join(apiFolder, "6.0.0.txt"));
-after(() => rmSync(apiFolder, {recursive: true}));
+after(() => rmSync(workspace, {recursive: true}));
+
+const stores = join(workspace, "carta-frontend/src/stores");
+mkdirSync(stores, {recursive: true});
+writeFileSync(
+    join(stores, "AppStore.ts"),
+    `export class AppStore {
+    @flow.bound *openFile(path: string) {}
+    async deleteWorkspace(name: string) {}
+    closeAll() {}
+    private hidden() {}
+}
+`
+);
+for (const args of [["init"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t", "-c", "commit.gpgsign=false", "commit", "-m", "test"], ["-c", "tag.gpgsign=false", "tag", "v5.1.0"]]) {
+    execFileSync("git", ["-C", join(workspace, "carta-frontend"), ...args], {stdio: "ignore"});
+}
+
 const {searchApi} = await import("../api-search.ts");
-import {type Build, describeBuilds, markInUse, parseWorktrees, pickBuild} from "../builds.ts";
-import {RECIPES} from "../recipes.ts";
-import {callScripting, findFreePort, parsePorts} from "../client.ts";
-import {createCdp, createWindows, getChromeArguments} from "../browser.ts";
-import {checkSyntax, getLayoutSnippet, getPopoutSnippet, parseBackendOutput, shorten, wrapSnippet} from "../carta.ts";
+const {describeBuilds, markInUse, parseWorktrees, pickBuild} = await import("../builds.ts");
+const {RECIPES} = await import("../recipes.ts");
+const {callScripting, findFreePort, parsePorts} = await import("../client.ts");
+const {createCdp, createWindows, getChromeArguments} = await import("../browser.ts");
+const {checkSyntax, getLayoutSnippet, getPopoutSnippet, parseBackendOutput, parseExtraOptions, shorten, wrapSnippet} = await import("../carta.ts");
 
 const listen = (server: Server, host: string) => new Promise<void>(done => server.listen(0, host, done));
 
@@ -46,6 +68,25 @@ test("gives back values and errors, and restores the draft", async () => {
     assert.equal((await run("1 + 1")).value, null);
     assert.equal((await run("class FrameStore {}; return new FrameStore()")).value, '"[FrameStore]"');
     assert.deepEqual(await run("missing()"), {id: "id", ok: false, error: "ReferenceError: missing is not defined", draft: 'my "draft"'});
+});
+
+test("gives back numbers that JSON does not have", async () => {
+    assert.equal((await run("return [1, NaN, -Infinity, new Float32Array([NaN, 2])]")).value, '[1,"NaN","-Infinity",["NaN",2]]');
+});
+
+test("uses only names of the alert store that CARTA has", () => {
+    const names = new Set([...readFileSync(new URL("../api/6.0.0.txt", import.meta.url), "utf8").matchAll(/^AlertStore: (\w+)/gm)].map(match => match[1]));
+    for (const file of ["../carta.ts", "live.ts"]) {
+        const used = [...readFileSync(new URL(file, import.meta.url), "utf8").matchAll(/alertStore\.(\w+)/g)].map(match => match[1]);
+        assert.ok(used.length, file);
+        assert.deepEqual(used.filter(name => !names.has(name)), [], file);
+    }
+});
+
+test("reads CARTA_ARGS", () => {
+    assert.deepEqual(parseExtraOptions('["--port", "3010"]'), ["--port", "3010"]);
+    assert.deepEqual(parseExtraOptions(""), []);
+    for (const text of ["--port 3010", '"--port"', "[3010]"]) assert.throws(() => parseExtraOptions(text), /CARTA_ARGS must be/);
 });
 
 test("shortens long results", () => {
@@ -119,7 +160,7 @@ test("makes the list for another version from its tag", () => {
     const result = searchApi("openFile", "5.1.0");
     assert.match(result, /AppStore: async openFile\(/);
     assert.doesNotMatch(result, /Note:/);
-    assert.ok(existsSync(join(apiFolder, "5.1.0.txt")));
+    assert.deepEqual(readFileSync(join(apiFolder, "5.1.0.txt"), "utf8").trim().split("\n"), ["AppStore: async deleteWorkspace(name: string)", "AppStore: async openFile(path: string)", "AppStore: closeAll()"]);
 });
 
 test("uses the newest list, with a note, for a version without a tag", () => {
@@ -251,7 +292,7 @@ test("looks up several topics in one call, and gives the closest lines", () => {
 });
 
 test("saves the list of a commit, and uses it the next time", async () => {
-    const saved = join(apiFolder, "commits");
+    const saved = join(apiFolder, "commits/2");
     mkdirSync(saved, {recursive: true});
     writeFileSync(join(saved, "abc123.txt"), "AppStore: fromCache()\n");
     assert.equal(searchApi("fromCache", undefined, {path: "/nowhere", commit: "abc123"}), "AppStore: fromCache()");

@@ -58,7 +58,7 @@ try {
         console.log(`\n# ${title}`);
         const result = await call("carta_run", {code: fill(code)});
         console.log(`${Date.now() - start} ms`);
-        const alert = await call("carta_run", {code: "const s = app.alertStore, t = s.alertVisible ? s.alertText : ''; if (t) s.dismissAlert(); return t"});
+        const alert = await call("carta_run", {code: "const s = app.alertStore, t = s.isAlertVisible ? s.alertText : ''; if (t) s.dismissAlert(); return t"});
         if (result.isError || alert.text !== '""' || isRight[title]?.(JSON.parse(result.text)) === false) failed.push(title);
     }
     assert.deepEqual(failed, [], "recipes that failed");

@@ -156,7 +156,8 @@ CARTA_ALLOW_WRITE = "1"
 ```
 
 - `CARTA_ALLOW_WRITE`: set to `"1"` to let CARTA save images, regions, layouts and settings.
-- `CARTA_WORKSPACE`: folder that holds the clones, if it is not the parent folder.
+- `CARTA_WORKSPACE`: folder that holds the clones, for the builds and the function lists, if it is not
+  the parent folder.
 - `CARTA_EXECUTABLE`: full path of the `carta` command. Without it, the server uses
   `/Applications/CARTA.app`, then a `carta` from Homebrew or in `/usr/local/bin`.
 - `CARTA_CHROME`: full path of the Chrome for pop-out windows. Without it, the server looks for Google
@@ -177,7 +178,7 @@ kept.
 
 ## Test
 
-`npm run check` checks the types. `npm test` runs the unit tests.
+`npm run check` checks the types. `npm test` runs the unit tests, which need no CARTA and no clones.
 `npm run test:live -- <folder> <image file>` drives a real CARTA in a headless browser from
 `../carta_e2e_lite`, with a temporary home folder.
 `npm run test:recipes -- <folder> <cube>` runs every recipe the same way.

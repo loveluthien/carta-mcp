@@ -42,6 +42,7 @@ AppStore: appendConcatFile(stokesFiles: CARTA.IStokesFile[], directory: string, 
 AppStore: async appendCatalog(directory: string, file: string, previewDataSize: number, type: CARTA.CatalogFileType)
 AppStore: async appendFile(path: string, filename?: string, hdu?: string, isImageArithmetic: boolean = false, shouldSetAsActive: boolean = true, shouldUpdateStartingDirectory: boolean = true)
 AppStore: async closeFile(frame: FrameStore, shouldConfirmClose: boolean = true)
+AppStore: async deleteWorkspace(name: string)
 AppStore: async exportRegions(directory: string, file: string, coordType: CARTA.CoordinateType, fileType: RegionFileType, exportRegions: number[], shouldOverwrite: boolean = false, targetFrame?: FrameStore)
 AppStore: async getFileList(directory: string)
 AppStore: async importRegion(directory: string, file: string, type: CARTA.FileType | CARTA.CatalogFileType, targetFrame?: FrameStore)
@@ -86,7 +87,6 @@ AppStore: deleteAllRegions()
 AppStore: deleteAllRegularRegions()
 AppStore: deleteRegion(region: RegionStore)
 AppStore: deleteSelectedRegions(): boolean
-AppStore: deleteWorkspace(name: string)
 AppStore: dialogStore: DialogStore
 AppStore: dynamicLayoutStore: DynamicLayoutStore
 AppStore: endFileLoading()
@@ -1438,6 +1438,7 @@ OverlayColorbarSettings: tickDensity: number
 OverlayColorbarSettings: tickLen: number
 OverlayColorbarSettings: tickWidth: number
 OverlayColorbarSettings: width: number
+OverlayGlobalSettings: async setSystem(system: SystemType)
 OverlayGlobalSettings: color: string
 OverlayGlobalSettings: defaultEpoch: string
 OverlayGlobalSettings: defaultEquinox: string
@@ -1450,7 +1451,6 @@ OverlayGlobalSettings: setDefaultEpoch(epoch: string)
 OverlayGlobalSettings: setDefaultEquinox(equinox: string)
 OverlayGlobalSettings: setDefaultSystem(system: SystemType)
 OverlayGlobalSettings: setLabelType(labelType: LabelType)
-OverlayGlobalSettings: setSystem(system: SystemType)
 OverlayGlobalSettings: setTolerance(tolerance: number)
 OverlayGlobalSettings: setValidWcs(isValidWcs: boolean)
 OverlayGlobalSettings: styleString(frame?: FrameStore)
